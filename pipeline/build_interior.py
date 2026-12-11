@@ -13,7 +13,7 @@ plan=json.load(open('/home/user/alia/pipeline/plan.json')); f=plan['floors']['ty
 Z,H,SLAB=6.60,3.20,0.30; CEIL=Z+H-SLAB
 SILL,HEAD,HEAD_DOOR,RAIL=0.90,2.40,2.20,1.10
 BB=box(-9.8,-12,2.2,15)                    # Block B slice of the typical floor
-LM_SIZE=2048; SAMPLES=64
+LM_SIZE=2048; SAMPLES=64; PROP_SAMPLES=192; PROP_K=4.0
 bpy.ops.wm.open_mainfile(filepath=OUT+'alia3868_grey.blend')
 sc=bpy.context.scene
 for n in ('L1','Units'):       # the grey shell of this level would coincide with the interior surfaces and shadow them
@@ -76,6 +76,24 @@ class Mesh:
         bmesh.ops.rotate(tmp,cent=(0,0,0),matrix=Matrix.Rotation(rot,3,'Z'),verts=tmp.verts)
         bmesh.ops.translate(tmp,vec=(cx,cy,z0+h/2),verts=tmp.verts)
         s._merge(tmp,mat,smooth)
+    def cushion(s,cx,cy,z0,w,d,h,mat,rot=0.0,puff=0.035,r=0.05,seed=0):
+        """Upholstered cushion: rounded, crowned on its large faces, with a faint seam line and slight irregularity."""
+        import random as _r; rnd=_r.Random(int(cx*1000)+int(cy*77)+seed)
+        tmp=bmesh.new(); bmesh.ops.create_cube(tmp,size=1.0)
+        bmesh.ops.scale(tmp,vec=(w,d,h),verts=tmp.verts)
+        b=min(r,w*0.4,d*0.4,h*0.4)
+        bmesh.ops.bevel(tmp,geom=tmp.edges[:],offset=b,segments=4,affect='EDGES',profile=0.5)
+        bmesh.ops.subdivide_edges(tmp,edges=[e for e in tmp.edges if e.calc_length()>0.12],cuts=5,use_grid_fill=True)
+        dims=sorted([(w,0),(d,1),(h,2)]); thin=dims[0][1]; a1,a2=[i for i in range(3) if i!=thin]; half=(w/2,d/2,h/2)
+        for v in tmp.verts:
+            c=[v.co.x,v.co.y,v.co.z]; u=c[a1]/half[a1]; t=c[a2]/half[a2]
+            crown=max(0.0,1-u*u)*max(0.0,1-t*t)
+            c[thin]+=math.copysign(puff*crown,c[thin]) if abs(c[thin])>half[thin]*0.6 else 0
+            if abs(c[thin])<half[thin]*0.12: c[a1]*=0.985; c[a2]*=0.985          # seam pinch round the middle
+            v.co=(c[0]+rnd.uniform(-1,1)*0.002,c[1]+rnd.uniform(-1,1)*0.002,c[2]+rnd.uniform(-1,1)*0.002)
+        bmesh.ops.rotate(tmp,cent=(0,0,0),matrix=Matrix.Rotation(rot,3,'Z'),verts=tmp.verts)
+        bmesh.ops.translate(tmp,vec=(cx,cy,z0+h/2),verts=tmp.verts)
+        s._merge(tmp,mat,True)
     def cyl(s,cx,cy,z0,r,h,mat,seg=24,r2=None):
         tmp=bmesh.new(); bmesh.ops.create_cone(tmp,cap_ends=True,segments=seg,radius1=r,radius2=r if r2 is None else r2,depth=h)
         bmesh.ops.translate(tmp,vec=(cx,cy,z0+h/2),verts=tmp.verts)
@@ -144,21 +162,26 @@ class At:
     def box(s,lx,ly,z0,w,d,h,mat,**k):
         x,y=s.w(lx,ly); fu.box(x,y,Z+z0,w,d,h,mat,rot=s.r,**k)
         if z0<2.0 and mat not in('Rug',): placed.append((s.tag,Polygon([s.w(lx+a*w/2,ly+b*d/2) for a,b in((-1,-1),(1,-1),(1,1),(-1,1))])))
+    def cush(s,lx,ly,z0,w,d,h,mat,**k): x,y=s.w(lx,ly); fu.cushion(x,y,Z+z0,w,d,h,mat,rot=s.r,**k)
     def cyl(s,lx,ly,z0,r,h,mat,**k): x,y=s.w(lx,ly); fu.cyl(x,y,Z+z0,r,h,mat,**k)
     def ball(s,lx,ly,z,r,mat,**k): x,y=s.w(lx,ly); fu.ball(x,y,Z+z,r,mat,**k)
-def sofa(ox,oy,rot,L=2.4,fab='Fabric_Main',tag='sofa'):
-    a=At(ox,oy,rot,tag); D=0.95
-    a.box(0,0,0.10,L,D,0.26,fab,bev=0.03,smooth=True,seg=3)
-    a.box(0,D/2-0.11,0.10,L,0.22,0.68,fab,bev=0.05,smooth=True,seg=3)
-    for sx in(-1,1): a.box(sx*(L/2-0.1),0,0.10,0.2,D,0.52,fab,bev=0.05,smooth=True,seg=3)
-    n=max(1,round((L-0.4)/0.8)); w=(L-0.4)/n
+def sofa(ox,oy,rot,L=2.4,fab='Fabric_Main',tag='sofa',pillows=True):
+    """Low modern sofa: slim plinth on recessed legs, wrapped arms and back, loose crowned cushions."""
+    a=At(ox,oy,rot+180,tag); D=0.98      # seat faces local +y
+    a.box(0,0,0.13,L,D,0.05,'Wood',bev=0.01)
+    a.cush(0,0.02,0.18,L-0.02,D-0.04,0.20,fab,puff=0.004,r=0.04)
+    a.cush(0,D/2-0.10,0.18,L,0.20,0.56,fab,puff=0.012,r=0.07)
+    for sx in(-1,1): a.cush(sx*(L/2-0.10),-0.02,0.18,0.20,D-0.04,0.44,fab,puff=0.012,r=0.07)
+    n=max(1,round((L-0.4)/0.85)); w=(L-0.42)/n
     for i in range(n):
-        x=-(L-0.4)/2+w*(i+0.5)
-        a.box(x,-0.10,0.36,w-0.02,0.72,0.17,fab,bev=0.06,smooth=True,seg=3)
-        a.box(x,0.22,0.52,w-0.05,0.18,0.36,fab,bev=0.07,smooth=True,seg=3)
-    a.box(-(L/2-0.42),0.02,0.53,0.42,0.14,0.40,'Fabric_Accent',bev=0.06,smooth=True,seg=3)
+        x=-(L-0.42)/2+w*(i+0.5)
+        a.cush(x,-0.10,0.37,w-0.012,0.74,0.17,fab,puff=0.028,r=0.06,seed=i)
+        a.cush(x,0.24,0.50,w-0.03,0.20,0.40,fab,puff=0.045,r=0.08,seed=i+9)
+    if pillows:
+        a.cush(-(L/2-0.44),0.06,0.54,0.44,0.15,0.42,'Fabric_Accent',puff=0.06,r=0.07,seed=3)
+        if L>2.0: a.cush((L/2-0.46),0.07,0.54,0.40,0.14,0.38,'Bedding',puff=0.06,r=0.07,seed=5)
     for sx in(-1,1):
-        for sy in(-1,1): a.cyl(sx*(L/2-0.08),sy*(D/2-0.08),0,0.018,0.10,'Metal',seg=10)
+        for sy in(-1,1): a.box(sx*(L/2-0.14),sy*(D/2-0.14),0,0.035,0.035,0.13,'Metal',bev=0.006,seg=1)
 def chair(ox,oy,rot):
     a=At(ox,oy,rot,'chair')
     a.box(0,0,0.42,0.46,0.46,0.07,'Fabric_Accent',bev=0.03,smooth=True,seg=3)
@@ -167,12 +190,15 @@ def chair(ox,oy,rot):
         for sy in(-1,1): a.box(sx*0.19,sy*0.19,0,0.03,0.03,0.43,'Metal',bev=0.004,seg=1)
 def bed(ox,oy,rot,w=1.8,tag='bed'):
     a=At(ox,oy,rot,tag)
-    a.box(0,0,0.08,w+0.06,2.06,0.24,'Wood',bev=0.015)
-    a.box(0,-0.02,0.32,w,1.98,0.22,'Bedding',bev=0.06,smooth=True,seg=3)
-    a.box(0,1.07,0.08,w+0.16,0.09,1.05,'Fabric_Accent',bev=0.03,smooth=True,seg=3)
-    a.box(0,-0.42,0.50,w+0.04,1.20,0.07,'Fabric_Main',bev=0.03,smooth=True,seg=3)
+    a.box(0,0,0.06,w+0.08,2.08,0.06,'Wood',bev=0.01)
+    a.cush(0,0,0.12,w+0.06,2.06,0.20,'Fabric_Accent',puff=0.004,r=0.04)
+    a.cush(0,-0.02,0.32,w,1.98,0.22,'Bedding',puff=0.012,r=0.07)
+    a.cush(0,1.08,0.12,w+0.20,0.11,1.05,'Fabric_Accent',puff=0.02,r=0.05)
+    a.cush(0,-0.30,0.515,w+0.05,1.42,0.065,'Bedding',puff=0.02,r=0.03,seed=1)
+    a.cush(0,-0.78,0.56,w+0.07,0.52,0.045,'Fabric_Main',puff=0.012,r=0.02,seed=2)
     for sx in((-1,1) if w>1.2 else (0,)):
-        a.box(sx*w/4,0.68,0.53,min(0.62,w-0.2),0.40,0.13,'Bedding',bev=0.06,smooth=True,seg=3)
+        a.cush(sx*w/4,0.74,0.535,min(0.66,w-0.2),0.42,0.15,'Bedding',puff=0.05,r=0.07,seed=4)
+        a.cush(sx*w/4,0.50,0.56,min(0.52,w-0.3),0.16,0.34,'Fabric_Main' if w>1.2 else 'Bedding',puff=0.05,r=0.07,seed=6)
 def nightstand(ox,oy,rot):
     a=At(ox,oy,rot,'nightstand'); a.box(0,0,0.06,0.45,0.40,0.42,'Wood',bev=0.01)
     a.cyl(0,0,0.48,0.07,0.02,'Metal'); a.cyl(0,0,0.50,0.012,0.22,'Metal',seg=8); a.cyl(0,0,0.70,0.11,0.17,'Light_Emit',r2=0.08)
@@ -181,28 +207,16 @@ lights=[]
 # -- salon: lounge by the front glazing, second seating + TV wall, dining at the back-left
 fu.box(-6.35,-4.75,Z,3.6,2.6,0.012,'Rug',bev=0.004,seg=1)
 sofa(-6.35,-3.35,180,L=2.6); sofa(-8.15,-4.9,90,L=2.0,tag='sofa2')
-a=At(-6.2,-4.9,0,'coffee'); a.cyl(0,0,0,0.22,0.34,'Metal'); a.cyl(0,0,0.34,0.55,0.04,'Stone',seg=40); placed.append(('coffee',Point(-6.2,-4.9).buffer(0.55)))
-a=At(-4.55,-5.75,-35,'armchair'); sofa(-4.55,-5.75,-35+180,L=0.95,fab='Fabric_Accent',tag='armchair')
 fu.box(-1.75,-5.0,Z,2.4,3.0,0.012,'Rug',bev=0.004,seg=1)
 sofa(-2.75,-5.0,-90,L=2.2,tag='sofa3')
-a=At(-1.55,-5.0,0,'coffee2'); a.box(0,0,0.30,0.6,1.1,0.04,'Stone',bev=0.008); 
-for sx in(-1,1):
-    for sy in(-1,1): a.box(sx*0.25,sy*0.5,0,0.03,0.03,0.30,'Metal',bev=0.004,seg=1)
-a=At(0.02,-5.0,0,'tv'); a.box(0,0,0.14,0.42,2.2,0.38,'Wood',bev=0.01); a.box(0.16,0,0.95,0.04,1.55,0.88,'Screen',bev=0.006,seg=1)
+a=At(0.02,-5.0,0,'tv'); a.box(0.16,0,0.95,0.04,1.55,0.88,'Screen',bev=0.006,seg=1)
 a=At(-6.9,0.45,0,'dining'); a.box(0,0,0.71,2.4,1.05,0.05,'Wood',bev=0.012)
 for sx in(-1,1): a.box(sx*0.85,0,0,0.09,0.75,0.71,'Wood',bev=0.01)
-for i in(-1,0,1): chair(-6.9+i*0.72,0.45-0.78,180); chair(-6.9+i*0.72,0.45+0.78,0)
-chair(-6.9-1.5,0.45,-90); chair(-6.9+1.5,0.45,90)
 for dx in(-0.6,0.6):
     fu.cyl(-6.9+dx,0.45,Z+1.75,0.004,CEIL-Z-1.75,'Metal',seg=6); fu.cyl(-6.9+dx,0.45,Z+1.55,0.20,0.22,'Metal',r2=0.06); fu.cyl(-6.9+dx,0.45,Z+1.545,0.17,0.006,'Light_Emit')
     lights.append((-6.9+dx,0.45,1.45,60))
 a=At(-4.2,-1.12,0,'sideboard'); a.box(0,0,0.12,1.5,0.42,0.62,'Wood',bev=0.01)
-a.cyl(-0.4,0,0.74,0.10,0.26,'Plant_Pot',r2=0.07); a.cyl(0.35,0,0.74,0.06,0.14,'Metal')
 fu.box(-8.84,-4.2,Z+1.05,0.03,1.7,1.1,'Art',bev=0.004,seg=1); fu.box(-8.855,-4.2,Z+1.02,0.03,1.78,1.16,'Frame',bev=0.004,seg=1)
-a=At(-8.35,-6.55,0,'plant'); a.cyl(0,0,0,0.2,0.42,'Plant_Pot',r2=0.24); a.cyl(0,0,0.42,0.02,0.6,'Wood',seg=8)
-import random; random.seed(3)
-for i in range(9): a.ball(random.uniform(-.28,.28),random.uniform(-.28,.28),random.uniform(1.0,1.75),random.uniform(.16,.26),'Plant_Leaf',sq=0.8)
-placed.append(('plant',Point(-8.35,-6.55).buffer(0.24)))
 for x0 in(-8.72,-1.95):                                   # sheer curtain stacks at the ends of the front glazing
     for i in range(9): fu.box(x0+i*0.085,-7.0+(0.03 if i%2 else -0.03),Z+0.02,0.10,0.07,HEAD+0.25,'Curtain',bev=0.03,smooth=True,seg=3)
 # -- master bedroom (13.6 m2), bedroom 2 (12.2 m2), twin bedroom (12.9 m2)
@@ -215,8 +229,6 @@ a=At(0,0,0,'kitchen')
 a.box(-0.05,5.93,0.10,3.5,0.60,0.78,'Cabinet',bev=0.006,seg=1); a.box(-0.05,5.92,0.88,3.54,0.64,0.04,'Stone',bev=0.006,seg=1)
 a.box(-1.62,5.93,0.0,0.62,0.62,2.2,'Cabinet',bev=0.006,seg=1)
 a.box(0.1,4.25,0.10,1.9,0.85,0.78,'Cabinet',bev=0.006,seg=1); a.box(0.1,4.25,0.88,2.0,0.95,0.04,'Stone',bev=0.006,seg=1)
-for sx in(-0.45,0.35):
-    a.cyl(0.1+sx,3.55,0,0.16,0.02,'Metal'); a.cyl(0.1+sx,3.55,0.02,0.02,0.62,'Metal',seg=8); a.cyl(0.1+sx,3.55,0.64,0.17,0.05,'Fabric_Accent')
 # -- bathroom vanity (4.6 m2 room)
 a=At(-5.4,7.85,0,'vanity'); a.box(0,0,0.35,1.2,0.48,0.45,'Wood',bev=0.008); a.box(0,0,0.80,1.24,0.5,0.03,'Stone',bev=0.006,seg=1)
 # -- downlights (also the bake's interior light sources)
@@ -227,7 +239,56 @@ wallsbuf=walls.buffer(-0.01)
 for tag,p in placed:
     a=p.intersection(wallsbuf).area
     if a>0.003: print('CLASH with wall:',tag,round(a,3),[round(v,2) for v in p.bounds])
-print('tris shell',len(shell.data.polygons),'furn',len(furn.data.polygons))
+
+# ---------------- scanned props (Poly Haven, CC0) : keep their own textures, lighting baked per vertex ----------------
+PREP='/home/user/alia/assets/prep/'; SRC={}; parts=[]
+def desel():
+    for x in bpy.context.view_layer.objects: x.select_set(False)
+def load(aid,dec):
+    if aid in SRC: return SRC[aid]
+    before=set(bpy.data.objects); bpy.ops.import_scene.gltf(filepath=f'{PREP}{aid}/{aid}.gltf')
+    new=[o for o in bpy.data.objects if o not in before]; ms=[o for o in new if o.type=='MESH']
+    for o in ms:
+        mw=o.matrix_world.copy(); o.parent=None; o.matrix_world=Matrix(); o.data.transform(mw)
+        if mw.determinant()<0: o.data.flip_normals()
+    for o in new:
+        if o.type!='MESH': bpy.data.objects.remove(o,do_unlink=True)
+    desel()
+    for o in ms: o.select_set(True)
+    bpy.context.view_layer.objects.active=ms[0]
+    if len(ms)>1: bpy.ops.object.join()
+    o=ms[0]; o.name='src_'+aid
+    for m in o.data.materials:
+        if not m.name.startswith('P_'): m.name='P_'+m.name
+    if dec<1:
+        md=o.modifiers.new('d','DECIMATE'); md.ratio=dec; md.delimit={'UV'}; bpy.ops.object.modifier_apply(modifier='d')
+    v=np.array([p.co[:] for p in o.data.vertices]); print('asset',aid,'size',np.round(v.max(0)-v.min(0),2),'zmin',round(v[:,2].min(),3),'tris',sum(len(p.vertices)-2 for p in o.data.polygons))
+    SRC[aid]=o; return o
+def place(aid,x,y,rot=0,z=0.0,scale=1.0,dec=1.0):
+    s0=load(aid,dec); o=s0.copy(); o.data=s0.data.copy(); C.objects.link(o)
+    o.location=(x,y,Z+z); o.rotation_mode='XYZ'; o.rotation_euler=(0,0,math.radians(rot)); o.scale=(scale,)*3; parts.append(o)
+    bpy.context.view_layer.update(); bb=[o.matrix_world@Vector(c) for c in o.bound_box]; print('placed',aid,[round(min(v[i] for v in bb),2) for i in(0,1)],[round(max(v[i] for v in bb),2) for i in(0,1)])
+place('coffee_table_round_01',-6.2,-4.9,scale=0.85)
+place('mid_century_lounge_chair',-4.5,-5.8,-115)
+place('side_table_tall_01',-3.55,-6.45); place('ceramic_vase_03',-3.55,-6.45,z=0.76,dec=0.4)
+place('modern_coffee_table_01',-1.55,-5.0,0)
+place('modern_arm_chair_01',-1.5,-3.15,0)
+place('modern_wooden_cabinet',-0.03,-5.0,-90,dec=0.6)
+for i in(-1,0,1): place('dining_chair_02',-6.9+i*0.72,0.45-0.72,180,dec=0.22); place('dining_chair_02',-6.9+i*0.72,0.45+0.72,0,dec=0.22)
+place('dining_chair_02',-6.9-1.42,0.45,-90,dec=0.22); place('dining_chair_02',-6.9+1.42,0.45,90,dec=0.22)
+place('potted_plant_01',-8.35,-6.5,20,scale=1.25,dec=0.2)
+place('potted_plant_02',-0.35,-6.5,0,dec=0.3)
+place('potted_plant_04',-4.65,-1.12,0,z=0.74,dec=0.5)
+place('ceramic_vase_01',-3.8,-1.12,0,z=0.74,dec=0.4)
+place('book_encyclopedia_set_01',-1.55,-4.7,100,z=0.39,scale=0.8,dec=0.06)
+place('Ottoman_01',-5.3,4.9,0,scale=0.85)
+for sx in(-0.45,0.35): place('bar_chair_round_01',0.1+sx,3.5,180,dec=0.6)
+desel()
+for o in parts: o.select_set(True)
+bpy.context.view_layer.objects.active=parts[0]; bpy.ops.object.join(); props=parts[0]; props.name='IntProps'
+bpy.ops.object.transform_apply(location=True,rotation=True,scale=True)
+for o in SRC.values(): bpy.data.objects.remove(o,do_unlink=True)
+print('tris shell',len(shell.data.polygons),'furn',len(furn.data.polygons),'props',sum(len(p.vertices)-2 for p in props.data.polygons),'verts',len(props.data.vertices))
 
 # ---------------- lightmap UVs ----------------
 def unwrap(o,margin):
@@ -258,8 +319,9 @@ if '--preview' in sys.argv:
     for n,c in {'Wall':(.85,.83,.8),'Floor':(.55,.42,.3),'Fabric_Main':(.6,.58,.55),'Fabric_Accent':(.35,.25,.2),'Wood':(.3,.2,.13),'Metal':(.1,.1,.1),'Stone':(.8,.8,.78),'Rug':(.7,.66,.6),'Plant_Leaf':(.1,.3,.1),'Frame':(.05,.05,.05),'Screen':(.02,.02,.02),'Cabinet':(.8,.8,.78),'Curtain':(.9,.9,.88),'Bedding':(.9,.9,.9)}.items():
         M(n).node_tree.nodes['Principled BSDF'].inputs['Base Color'].default_value=(*c,1)
     cam=bpy.data.objects.new('Cam',bpy.data.cameras.new('Cam')); sc.collection.objects.link(cam); sc.camera=cam
-    sc.cycles.samples=40; sc.render.resolution_x,sc.render.resolution_y=1100,700; sc.view_settings.exposure=1.2
-    for n,(loc,tg,lens) in {'salon':((-0.6,-1.6,Z+1.6),(-7.5,-5.2,Z+0.9),16),'plan':((-3.5,2.5,Z+30),(-3.5,2.5,Z),30)}.items():
+    sc.cycles.samples=32; sc.render.resolution_x,sc.render.resolution_y=960,600; sc.view_settings.exposure=1.2
+    for n,(loc,tg,lens) in {'salon':((-3.4,-1.9,Z+1.55),(-7.2,-5.6,Z+0.6),17),'tv':((-7.6,-2.6,Z+1.55),(-0.8,-5.4,Z+0.6),17),'dining':((-4.3,-3.2,Z+1.5),(-7.2,0.8,Z+0.7),18),'bed':((-3.9,5.6,Z+1.55),(-5.6,3.2,Z+0.5),15),'kitchen':((-1.4,2.9,Z+1.55),(0.6,5.0,Z+0.7),15),'plan':((-4.2,-4.6,Z+16),(-4.2,-4.6,Z),62)}.items():
+        if '--planonly' in sys.argv and n!='plan': continue
         if n=='plan':
             for nm in ('L2','L3','L4','Roof'): bpy.data.collections[nm].hide_render=True
             sh_c=shell.data; # hide ceiling for the plan view
@@ -283,13 +345,24 @@ def bake(o,name):
     np.save(INT+name+'.npy',a); print('baked',name,'mean',a.mean(),'p99',np.percentile(a,99))
 if '--nobake' not in sys.argv:
     glass.hide_render=True; sc.cycles.samples=SAMPLES
-    if '--furn-only' not in sys.argv: bake(shell,'lm_shell')
-    bake(furn,'lm_furn')
+    if '--furn-only' not in sys.argv and '--props-only' not in sys.argv: bake(shell,'lm_shell')
+    if '--props-only' not in sys.argv: bake(furn,'lm_furn')
+    me=props.data; ca=me.color_attributes.new('Col','FLOAT_COLOR','POINT'); me.color_attributes.active_color=ca; me.color_attributes.render_color_index=0
+    desel(); props.select_set(True); bpy.context.view_layer.objects.active=props
+    sc.render.bake.target='VERTEX_COLORS'; sc.cycles.samples=PROP_SAMPLES
+    bpy.ops.object.bake(type='DIFFUSE',pass_filter={'DIRECT','INDIRECT'})
+    a=np.zeros(len(me.vertices)*4,dtype=np.float32); ca.data.foreach_get('color',a); a=a.reshape(-1,4)
+    print('baked props mean',a[:,:3].mean(),'p99',np.percentile(a[:,:3],99))
+    a[:,:3]=np.clip(a[:,:3]/PROP_K,0,1); a[:,3]=1; ca.data.foreach_set('color',a.ravel())
+    json.dump({'scale':PROP_K},open(INT+'props_scale.json','w'))
 # ---------------- export ----------------
 for o in (shell,furn,glass):
     o.data.uv_layers['UV0'].active_render=True; o.data.uv_layers.active=o.data.uv_layers['UV0']
-    for x in bpy.context.view_layer.objects: x.select_set(False)
+desel()
 for o in (shell,furn,glass): o.select_set(True)
 bpy.ops.export_scene.gltf(filepath=INT+'interior.glb',export_format='GLB',use_selection=True,export_apply=True,export_materials='EXPORT',export_image_format='NONE')
+desel(); props.select_set(True)
+bpy.ops.export_scene.gltf(filepath=INT+'props.glb',export_format='GLB',use_selection=True,export_apply=True,export_materials='EXPORT',export_image_format='AUTO',
+                          export_vertex_color='ACTIVE',export_all_vertex_colors=False,export_tangents=False)
 bpy.ops.wm.save_as_mainfile(filepath=OUT+'alia3868_interior.blend')
 print('done')

@@ -90,7 +90,7 @@ export default function AliaViewer({
       eng = engine.current = createEngine(view.current, {
         modelUrl,
         loadGlb,
-        interior: interiorBase ? { url: interiorBase + 'interior.glb', base: interiorBase, unitIds: interiorUnitIds } : undefined,
+        interior: interiorBase ? { url: interiorBase + 'interior.glb', propsUrl: interiorBase + 'props.glb', base: interiorBase, unitIds: interiorUnitIds } : undefined,
         style: defaultStyle,
         onInterior: setInterior,
         dark: theme === 'dark',
@@ -100,6 +100,7 @@ export default function AliaViewer({
         onError: (m) => { setError(m); setState('error'); },
         onPick: (id) => selectRef.current(id),
       });
+      if (window.location.hash === '#alia-debug') (window as unknown as { __alia?: unknown }).__alia = eng; // test hook
     });
     return () => { dead = true; eng?.dispose(); engine.current = null; };
   }, [modelUrl, loadGlb, theme, interiorBase, interiorUnitIds, defaultStyle]);

@@ -8,6 +8,8 @@ import { STYLES, type StyleId, type SlotStyle } from './styles';
 export interface InteriorOptions {
   /** interior.glb */
   url: string;
+  /** props.glb: scanned furniture with per-vertex baked lighting (optional) */
+  propsUrl?: string;
   /** folder holding lm_shell.jpg, lm_furn.jpg, lightmaps.json and tex/ (with trailing slash) */
   base: string;
   /** units that show the furnished interior in walk mode */
@@ -39,6 +41,8 @@ export interface Engine {
   setShowAll(on: boolean): void;
   setStyle(id: StyleId): void;
   key(name: string, down: boolean): void;
+  /** Walk mode: move the eye to plan (x, y) with the given heading (radians). */
+  walkTo(x: number, y: number, yaw: number, pitch?: number): void;
   dispose(): void;
 }
 
@@ -228,6 +232,29 @@ export function createEngine(container: HTMLElement, o: EngineOptions): Engine {
     if (!interior) return;
     for (const m of interior.meshes) m.material = interiorMaterial(m.userData.slot, m.userData.group);
   }
+  /** Scanned furniture/plants: own textures, lighting baked per vertex (COLOR_0 = irradiance / scale). Not style-switched, not collidable. */
+  function loadProps(url: string, scale: number, root: THREE.Group) {
+    const p: Promise<{ scene: THREE.Group }> = o.loadGlb
+      ? o.loadGlb(url, () => {}).then((buf) => new Promise((res, rej) => new GLTFLoader().parse(buf, '', res, rej)))
+      : new GLTFLoader().loadAsync(url);
+    p.then((g) => {
+      if (disposed) return;
+      const white = new THREE.DataTexture(new Uint8Array([255, 255, 255, 255]), 1, 1);
+      white.needsUpdate = true;
+      const aniso = Math.min(8, renderer.capabilities.getMaxAnisotropy());
+      g.scene.traverse((obj) => {
+        const m = obj as THREE.Mesh;
+        if (!m.isMesh) return;
+        const sm = m.material as THREE.MeshStandardMaterial;
+        sm.vertexColors = !!m.geometry.getAttribute('color');
+        sm.lightMap = white; sm.lightMapIntensity = scale * Math.PI;
+        if (sm.map) sm.map.anisotropy = aniso;
+        if (sm.transparent) { sm.transparent = false; sm.alphaTest = 0.5; sm.depthWrite = true; sm.side = THREE.DoubleSide; }
+        sm.needsUpdate = true;
+      });
+      root.add(g.scene);
+    }).catch(() => { /* the interior still works without the props */ });
+  }
   function loadInterior(): Promise<void> {
     if (interiorLoading) return interiorLoading;
     const I = o.interior!;
@@ -235,8 +262,9 @@ export function createEngine(container: HTMLElement, o: EngineOptions): Engine {
       ? o.loadGlb(I.url, () => {}).then((buf) => new Promise((res, rej) => new GLTFLoader().parse(buf, '', res, rej)))
       : new GLTFLoader().loadAsync(I.url);
     const meta = fetch(I.base + 'lightmaps.json').then((r) => { if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); });
-    interiorLoading = Promise.all([glb, meta]).then(async ([g, info]: [{ scene: THREE.Group }, Record<string, { file: string; scale: number }>]) => {
+    interiorLoading = Promise.all([glb, meta]).then(async ([g, info]: [{ scene: THREE.Group }, Record<string, { file?: string; scale: number }>]) => {
       for (const [group, v] of Object.entries(info)) {
+        if (!v.file) continue;
         const t = await texLoader.loadAsync(I.base + v.file);
         t.flipY = false; t.channel = 1; t.colorSpace = THREE.SRGBColorSpace;
         lm[group] = { tex: t, intensity: v.scale * Math.PI };
@@ -254,6 +282,7 @@ export function createEngine(container: HTMLElement, o: EngineOptions): Engine {
       scene.add(g.scene);
       interior = { root: g.scene, meshes, solid: meshes.filter((m) => m.userData.slot !== 'Glass' && m.userData.slot !== 'Light_Emit') };
       applyStyle();
+      if (I.propsUrl && info.props) loadProps(I.propsUrl, info.props.scale, g.scene);
     });
     return interiorLoading;
   }
@@ -447,6 +476,7 @@ export function createEngine(container: HTMLElement, o: EngineOptions): Engine {
     setShowAll(on) { showAll = on; refreshUnits(); },
     setStyle(id) { style = id; applyStyle(); },
     key(name, isDown) { keys[name] = isDown; },
+    walkTo(x, y, a, p = -0.05) { eye.x = x; eye.z = -y; yaw = a; pitch = p; },
     dispose() {
       disposed = true;
       renderer.setAnimationLoop(null);

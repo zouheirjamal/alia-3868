@@ -53,6 +53,7 @@ Object names drive behaviour: `G_*`, `M_*`, `L1_*`… are cut by the level rail,
 
 ## Furnished interior
 
-Walking into a Block B simplex loads `interior.glb` (about 1.8 MB) plus two baked lightmaps and a small texture set, on demand.
+Walking into a Block B simplex loads `interior.glb` (about 3 MB: shell, sofas, beds, kitchen) plus two baked lightmaps and a small texture set, on demand.
+Scanned furniture and plants (`props.glb`, about 7 MB, Poly Haven CC0 models: lounge chair, armchair, coffee tables, dining chairs, TV cabinet, plants, vases, ottoman, bar stools) load right after; they keep their own textures, carry baked lighting per vertex, do not change with the style and are not collidable. The interior works without that file.
 Styles live in `styles.ts`: each style maps a material slot (Floor, Wall, Fabric_Main, Wood, Metal, Stone…) to colour, roughness and textures.
 Lighting is baked once in Blender Cycles (`pipeline/build_interior.py`, `pack_lightmaps.py`) and shared by all styles, so switching is instant.
