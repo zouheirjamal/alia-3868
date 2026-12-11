@@ -1,0 +1,256 @@
+{
+ "levels": [
+  [
+   "G",
+   "ground",
+   0.0,
+   3.4
+  ],
+  [
+   "M",
+   "mezzanine",
+   3.4,
+   3.2
+  ],
+  [
+   "L1",
+   "typical",
+   6.6,
+   3.2
+  ],
+  [
+   "L2",
+   "typical",
+   9.8,
+   3.2
+  ],
+  [
+   "L3",
+   "typical",
+   13.0,
+   3.2
+  ],
+  [
+   "L4",
+   "typical",
+   16.200000000000003,
+   3.2
+  ]
+ ],
+ "roof": 19.4,
+ "units": [
+  {
+   "id": "A-D",
+   "block": "A",
+   "type": "duplex",
+   "level": "G",
+   "levels": [
+    "G",
+    "M"
+   ],
+   "z": 0.0,
+   "start": [
+    -19.32,
+    -1.81
+   ]
+  },
+  {
+   "id": "A-1",
+   "block": "A",
+   "type": "simplex",
+   "level": "L1",
+   "levels": [
+    "L1"
+   ],
+   "z": 6.6,
+   "start": [
+    -18.5,
+    -3.5
+   ]
+  },
+  {
+   "id": "A-2",
+   "block": "A",
+   "type": "simplex",
+   "level": "L2",
+   "levels": [
+    "L2"
+   ],
+   "z": 9.8,
+   "start": [
+    -18.5,
+    -3.5
+   ]
+  },
+  {
+   "id": "A-3",
+   "block": "A",
+   "type": "simplex",
+   "level": "L3",
+   "levels": [
+    "L3"
+   ],
+   "z": 13.0,
+   "start": [
+    -18.5,
+    -3.5
+   ]
+  },
+  {
+   "id": "A-4",
+   "block": "A",
+   "type": "simplex",
+   "level": "L4",
+   "levels": [
+    "L4"
+   ],
+   "z": 16.200000000000003,
+   "start": [
+    -18.5,
+    -3.5
+   ]
+  },
+  {
+   "id": "B-D",
+   "block": "B",
+   "type": "duplex",
+   "level": "G",
+   "levels": [
+    "G",
+    "M"
+   ],
+   "z": 0.0,
+   "start": [
+    -4.9,
+    -3.65
+   ]
+  },
+  {
+   "id": "B-1",
+   "block": "B",
+   "type": "simplex",
+   "level": "L1",
+   "levels": [
+    "L1"
+   ],
+   "z": 6.6,
+   "start": [
+    -5.97,
+    -2.66
+   ]
+  },
+  {
+   "id": "B-2",
+   "block": "B",
+   "type": "simplex",
+   "level": "L2",
+   "levels": [
+    "L2"
+   ],
+   "z": 9.8,
+   "start": [
+    -5.97,
+    -2.66
+   ]
+  },
+  {
+   "id": "B-3",
+   "block": "B",
+   "type": "simplex",
+   "level": "L3",
+   "levels": [
+    "L3"
+   ],
+   "z": 13.0,
+   "start": [
+    -5.97,
+    -2.66
+   ]
+  },
+  {
+   "id": "B-4",
+   "block": "B",
+   "type": "simplex",
+   "level": "L4",
+   "levels": [
+    "L4"
+   ],
+   "z": 16.200000000000003,
+   "start": [
+    -5.97,
+    -2.66
+   ]
+  },
+  {
+   "id": "C-D",
+   "block": "C",
+   "type": "duplex",
+   "level": "G",
+   "levels": [
+    "G",
+    "M"
+   ],
+   "z": 0.0,
+   "start": [
+    9.04,
+    -3.65
+   ]
+  },
+  {
+   "id": "C-1",
+   "block": "C",
+   "type": "simplex",
+   "level": "L1",
+   "levels": [
+    "L1"
+   ],
+   "z": 6.6,
+   "start": [
+    10.17,
+    -2.65
+   ]
+  },
+  {
+   "id": "C-2",
+   "block": "C",
+   "type": "simplex",
+   "level": "L2",
+   "levels": [
+    "L2"
+   ],
+   "z": 9.8,
+   "start": [
+    10.17,
+    -2.65
+   ]
+  },
+  {
+   "id": "C-3",
+   "block": "C",
+   "type": "simplex",
+   "level": "L3",
+   "levels": [
+    "L3"
+   ],
+   "z": 13.0,
+   "start": [
+    10.17,
+    -2.65
+   ]
+  },
+  {
+   "id": "C-4",
+   "block": "C",
+   "type": "simplex",
+   "level": "L4",
+   "levels": [
+    "L4"
+   ],
+   "z": 16.200000000000003,
+   "start": [
+    10.17,
+    -2.65
+   ]
+  }
+ ]
+}
