@@ -8,8 +8,8 @@ from shapely.geometry import Polygon, LineString, box, Point
 from shapely.ops import unary_union
 from shapely import constrained_delaunay_triangles
 from mathutils import Vector, Matrix
-OUT='/home/user/alia/out/'; INT=OUT+'interior/'
-plan=json.load(open('/home/user/alia/pipeline/plan.json')); f=plan['floors']['typical']
+OUT=os.path.join(ROOT,'out')+'/'; INT=OUT+'interior/'      # ROOT is set by b2_build.py
+plan=json.load(open(os.path.join(ROOT,'pipeline','plan.json'))); f=plan['floors']['typical']
 Z,H,SLAB=9.80,3.20,0.30; CEIL=Z+H-SLAB   # Block B floor 2
 SILL,HEAD,HEAD_DOOR,RAIL=0.90,2.40,2.20,1.10
 BB=box(-9.8,-12,2.2,15)                    # Block B slice of the typical floor

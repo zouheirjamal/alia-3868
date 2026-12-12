@@ -37,3 +37,12 @@ python pipeline/b2_build.py pano:living:2560x1280:16 pano:kitchen:2560x1280:16 .
 ```
 
 Panorama convention: the image centre faces +x (plan east), and u grows clockwise (u = 0.5 − heading/360).
+
+Guide views for the photoreal pass (level camera, plus depth and normal passes) and the geometry check:
+
+```bash
+python pipeline/b2_build.py persp:living_a:-3.2,-2.2:-7.0,-5.8:70:1536x1024:40   # name : eye x,y : target x,y : hfov : size : samples
+python pipeline/verify_edges.py out/b2/guide_living_a path/to/ai_image.png      # did the AI keep walls, windows and doors?
+```
+
+The scripts find the project root from `ALIA_ROOT`, or use the folder above `pipeline/`. Review notes: `docs/tour-readiness-2026-12-12.md`.

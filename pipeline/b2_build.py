@@ -3,11 +3,13 @@ Shell, windows and rail come from build_interior.py (b2_head.py, floor 2). Furni
 ADIBUILD "ALIA - Apartment areas" (27/11/2026) p.2; positions are read off that sheet and are approximate.
 usage: python b2_build.py [plan] [pano:<room>[:WxH:samples]] ...   e.g.  python b2_build.py plan pano:living:1024x512:16
 """
-import sys, math
-exec(open('/home/user/alia/pipeline/b2_head.py').read())
+import sys, math, os
+# Project root: the folder that holds pipeline/, public/ and out/. Override with ALIA_ROOT.
+ROOT = os.environ.get('ALIA_ROOT') or os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+exec(open(os.path.join(ROOT, 'pipeline', 'b2_head.py')).read())
 
-TEX = '/home/user/alia/out/interior/tex/'
-OUTR = '/home/user/alia/out/b2/'
+TEX = os.path.join(ROOT, 'out', 'interior', 'tex') + '/'
+OUTR = os.path.join(ROOT, 'out', 'b2') + '/'
 os.makedirs(OUTR, exist_ok=True)
 
 
@@ -192,6 +194,9 @@ DOORS = [((-3.025, 10.21), (-3.025, 11.12)), ((-3.35, 8.955), (-4.25, 8.955)), (
          ((-2.05, 3.525), (-1.15, 3.525)), ((-3.385, 0.78), (-3.385, 1.48)), ((-5.81, 6.47), (-5.81, 7.17)),
          ((-2.05, 8.87), (-1.35, 8.87)), ((-0.865, 1.92), (-0.865, 2.64)), ((-2.27, 4.67), (-2.27, 5.57)),
          ((0.235, 6.32), (0.235, 6.98))]
+# Entrance door: the opening is in the plan (header at x 0.75..0.96, y -2.57..-1.18) but had no leaf, so the unlit lift lobby
+# showed as a black hole from the living room. Drawn closed.
+fu.box(0.855, -1.875, Z, 1.39, 0.05, HEAD_DOOR - 0.01, 'Door', rot=math.pi / 2, bev=0.004, seg=1)
 for p, q in DOORS:
     P, Q = Point(p), Point(q)
     if P.distance(walls) > Q.distance(walls): p, q = q, p                          # hinge = the end at the wall
@@ -241,7 +246,7 @@ furn = fu.finish(); glass = gl.finish()
 # ---------------- plants: reuse the two scanned potted plants from the repo's props.glb ----------------
 def load_plants():
     before = set(bpy.data.objects)
-    bpy.ops.import_scene.gltf(filepath='/home/user/alia/public/models/interior/props.glb')
+    bpy.ops.import_scene.gltf(filepath=os.path.join(ROOT, 'public', 'models', 'interior', 'props.glb'))
     new = [o for o in bpy.data.objects if o not in before]
     keep = [(-8.35, -6.5), (-0.35, -6.5)]
     for o in new:
@@ -363,7 +368,10 @@ mid = ramp.color_ramp.elements.new(0.04); mid.color = (0.98, 0.88, 0.74, 1)   # 
 nt.links.new(ramp.outputs['Color'], bg.inputs['Color']); bg.inputs['Strength'].default_value = 3.0
 sun = bpy.data.objects.new('Sun', bpy.data.lights.new('Sun', 'SUN')); sc.collection.objects.link(sun)
 sun.data.energy = 4.5; sun.data.angle = math.radians(1.2); sun.data.color = (1.0, 0.78, 0.55)
-dv = Vector((0.55, 1.0, -0.30)).normalized()   # golden hour, low sun from the front-left; sun.rotation_euler = dv.to_track_quat('-Z', 'Y').to_euler()   # afternoon sun from the front (front taken as south-west)
+# Golden hour: low sun from the front-left. ASSUMPTION: the drawings have no north arrow, the front is taken as south-west.
+# (This assignment used to sit inside a comment, so the sun pointed straight down and no sunlight entered the rooms.)
+dv = Vector((0.55, 1.0, -0.30)).normalized()
+sun.rotation_euler = dv.to_track_quat('-Z', 'Y').to_euler()
 for i, l in enumerate(lights):
     x, y = l[0], l[1]; zz = Z + l[2] if len(l) > 2 else CEIL - 0.12; pw = l[3] if len(l) > 3 else 25
     L = bpy.data.lights.new(f'DL{i}', 'SPOT' if len(l) == 2 else 'POINT'); L.energy = pw * (3 if len(l) == 2 else 1)
@@ -385,7 +393,51 @@ VIEWS = {
     'bedroom3': (-5.00, 5.35, 0.0),
 }
 cam = bpy.data.objects.new('Cam', bpy.data.cameras.new('Cam')); sc.collection.objects.link(cam); sc.camera = cam
-for arg in sys.argv[1:]:
+
+
+def aux_pass(path, kind):
+    """Depth or normal pass of the current camera, for AI guide inputs and for checking that the AI kept the geometry.
+    depth: 16-bit grey, value = distance along the view axis / 40 m (0 = sky). normal: world normal * 0.5 + 0.5."""
+    m = bpy.data.materials.new('Aux_' + kind); m.use_nodes = True; nt_ = m.node_tree; nt_.nodes.clear()
+    out = nt_.nodes.new('ShaderNodeOutputMaterial'); em = nt_.nodes.new('ShaderNodeEmission')
+    if kind == 'depth':
+        cd = nt_.nodes.new('ShaderNodeCameraData'); mt = nt_.nodes.new('ShaderNodeMath'); mt.operation = 'DIVIDE'; mt.inputs[1].default_value = 40.0
+        nt_.links.new(cd.outputs['View Z Depth'], mt.inputs[0]); nt_.links.new(mt.outputs[0], em.inputs['Color'])
+    else:
+        ge = nt_.nodes.new('ShaderNodeNewGeometry'); vm = nt_.nodes.new('ShaderNodeVectorMath'); vm.operation = 'MULTIPLY_ADD'
+        vm.inputs[1].default_value = (0.5, 0.5, 0.5); vm.inputs[2].default_value = (0.5, 0.5, 0.5)
+        nt_.links.new(ge.outputs['Normal'], vm.inputs[0]); nt_.links.new(vm.outputs[0], em.inputs['Color'])
+    nt_.links.new(em.outputs[0], out.inputs['Surface'])
+    vl = bpy.context.view_layer; vs = sc.view_settings; ims = sc.render.image_settings
+    old = (vs.view_transform, vs.look, vs.exposure, sc.cycles.samples, sc.cycles.use_denoising, bg.inputs['Strength'].default_value,
+           ims.file_format, ims.color_depth, glass.hide_render, sc.render.filepath)
+    vl.material_override = m; vs.view_transform = 'Raw'; vs.look = 'None'; vs.exposure = 0.0
+    sc.cycles.samples = 4; sc.cycles.use_denoising = False; bg.inputs['Strength'].default_value = 0.0; glass.hide_render = True
+    ims.file_format = 'PNG'; ims.color_depth = '16'
+    sc.render.filepath = path; bpy.ops.render.render(write_still=True)
+    vl.material_override = None
+    (vs.view_transform, vs.look, vs.exposure, sc.cycles.samples, sc.cycles.use_denoising, bg.inputs['Strength'].default_value,
+     ims.file_format, ims.color_depth, glass.hide_render, sc.render.filepath) = old
+
+
+# 'plan' deletes the ceilings, so it always runs last, whatever the argument order.
+for arg in sorted(sys.argv[1:], key=lambda a: a == 'plan'):
+    if arg.startswith('persp:'):
+        # persp:<name>:<x>,<y>:<tx>,<ty>[:<hfov deg>[:<WxH>[:<samples>]]]  - eye-level perspective guide view, verticals straight,
+        # plus depth and normal passes. Example: persp:living_a:-3.2,-2.2:-7.0,-5.8:70:1536x1024:48
+        parts = arg.split(':'); name = parts[1]
+        x, y = (float(v) for v in parts[2].split(',')); tx, ty = (float(v) for v in parts[3].split(','))
+        fov = float(parts[4]) if len(parts) > 4 else 70.0
+        W, Hh = (int(v) for v in (parts[5] if len(parts) > 5 else '1536x1024').split('x'))
+        smp = int(parts[6]) if len(parts) > 6 else 48
+        cam.data.type = 'PERSP'; cam.data.sensor_fit = 'HORIZONTAL'; cam.data.angle = math.radians(fov); cam.data.clip_start = 0.05
+        cam.location = (x, y, Z + 1.50)
+        cam.rotation_euler = (math.radians(90), 0, math.atan2(ty - y, tx - x) - math.pi / 2)   # level camera: verticals stay vertical
+        sc.render.resolution_x, sc.render.resolution_y = W, Hh; sc.cycles.samples = smp
+        sc.render.filepath = OUTR + f'guide_{name}.jpg'; bpy.ops.render.render(write_still=True)
+        aux_pass(OUTR + f'guide_{name}_depth.png', 'depth'); aux_pass(OUTR + f'guide_{name}_normal.png', 'normal')
+        print('rendered guide', name, 'wall clearance %.2f m' % Point(x, y).distance(walls))
+        continue
     if arg == 'plan':
         for nm in ('L3', 'L4', 'Roof'):
             if nm in bpy.data.collections: bpy.data.collections[nm].hide_render = True
