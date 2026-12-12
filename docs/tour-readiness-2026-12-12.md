@@ -50,3 +50,14 @@ Nothing has been generated with Higgsfield and no credits have been spent.
 
 ## Living-room test (awaiting approval)
 See the session message of 12 Dec for the exact quote. Guide inputs: `out/b2/guide_living_a|b|c` (+ depth, normal).
+
+## Living-room test, step 1 (12 Dec, 3.5 credits spent, 6.5 left)
+Guide `guide_living_a`, one 2K image per model, same prompt, files in `docs/guides/test1/`.
+
+| Model | Credits | Geometry check (recall) | Notes |
+|---|---|---|---|
+| Seedream 5.5 | 1.5 | 0.890 pass | Most photographic; kept the pink rug; hazy invented town outside |
+| Nano Banana (requested as Pro; the job reports `nano_banana_2`) | 2 | 0.891 pass | Cleaner, more "render-like"; rug turned cream; invented white hill-town with tiled roofs outside |
+
+Both lose the ceiling-recess edge at the top right (low contrast, not a moved wall). The view through the glazing is invented in both.
+Step 2 (two more views in the approved hero's style) waits for the hero choice.
