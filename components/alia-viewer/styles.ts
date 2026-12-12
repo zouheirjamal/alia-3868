@@ -17,6 +17,7 @@ const COMMON: Record<string, SlotStyle> = {
   Plant_Leaf: { color: '#3f6b3a', rough: 0.7 },
   Screen: { color: '#050506', rough: 0.15 },
   Floor_Balcony: { map: 'porcelain', normal: 'tile_n', size: 1.2, rough: 0.6 },
+  Grass: { color: '#5c7d3e', rough: 1 },
 };
 
 export const STYLES: Record<StyleId, Record<string, SlotStyle>> = {

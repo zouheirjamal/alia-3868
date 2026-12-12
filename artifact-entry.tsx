@@ -4,7 +4,7 @@ import AliaViewer from './components/alia-viewer/AliaViewer';
 // The artifact host does not serve .glb files, so the model ships as glTF JSON with its buffer
 // embedded as base64; it is decoded here and assembled into an in-memory GLB.
 async function loadGlb(url: string, onProgress: (f: number | null) => void): Promise<ArrayBuffer> {
-  const res = await fetch(url.replace(/^.*\//, '').replace(/\.glb$/, '.json'));
+  const res = await fetch(url.replace(/^\.?\//, '').replace(/\.glb$/, '.json'));   // keeps sub-folders such as duplex-a/
   if (!res.ok) throw new Error('HTTP ' + res.status);
   const total = +(res.headers.get('Content-Length') || 0);
   const reader = res.body!.getReader();

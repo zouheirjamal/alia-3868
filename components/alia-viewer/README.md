@@ -57,3 +57,13 @@ Walking into a Block B simplex loads `interior.glb` (about 3 MB: shell, sofas, b
 Scanned furniture and plants (`props.glb`, about 7 MB, Poly Haven CC0 models: lounge chair, armchair, coffee tables, dining chairs, TV cabinet, plants, vases, ottoman, bar stools) load right after; they keep their own textures, carry baked lighting per vertex, do not change with the style and are not collidable. The interior works without that file.
 Styles live in `styles.ts`: each style maps a material slot (Floor, Wall, Fabric_Main, Wood, Metal, Stone…) to colour, roughness and textures.
 Lighting is baked once in Blender Cycles (`pipeline/build_interior.py`, `pack_lightmaps.py`) and shared by all styles, so switching is instant.
+
+### Block A duplex
+
+Walking into unit `A-D` loads `public/models/duplex-a/` (interior 4.8 MB, props 8.7 MB, two lightmaps): ground floor with the
+double-height salon, dining, living room, kitchen, maid's room, garden and backyard, and the mezzanine with three bedrooms and a study.
+The level rail ("Ground" / "Mezz") moves the visitor between the two floors; the stair itself is not walkable.
+Built by `pipeline/build_duplex_a.py`. **Estimated:** room uses, furniture, the internal stair and the gallery that links it to the
+bedrooms are not in the plan data; they follow the pattern of ADIBUILD's Duplex B sheet. Disable with `duplexBase={null}`.
+Other interiors can be added with the `interiors` prop (see `InteriorOptions` in `engine.ts`).
+
