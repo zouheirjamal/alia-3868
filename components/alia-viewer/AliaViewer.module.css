@@ -80,7 +80,7 @@
 .card dt { color: var(--alia-mute); }
 .card dd { margin: 0; font-weight: 600; }
 .actions { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px; }
-.actions button { flex: 1 1 auto; min-height: 40px; padding: 0 12px; border-radius: 9px; border: 1px solid var(--alia-line); background: transparent; font-weight: 600; font-size: 14px; }
+.actions button, .actions a { flex: 1 1 auto; min-height: 40px; padding: 0 12px; border-radius: 9px; border: 1px solid var(--alia-line); background: transparent; font-weight: 600; font-size: 14px;  display: inline-flex; align-items: center; justify-content: center; text-decoration: none; color: inherit; }
 .actions .primary { background: var(--alia-accent); border-color: var(--alia-accent); color: var(--alia-on-accent); }
 
 .notes { position: absolute; left: 16px; bottom: 16px; width: min(300px, calc(100% - 32px)); border-radius: 12px; padding: 8px 14px; font-size: 13px; }

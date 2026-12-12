@@ -220,6 +220,7 @@ export default function AliaViewer({
                 </dl>
                 <div className={s.actions}>
                   <button type="button" onClick={() => toMode(true, unit.id)}>{furnished(unit.id) ? 'Walk inside · furnished' : 'Walk inside'}</button>
+                  {unit.id === 'B-2' && <a className={s.primary} href="/tour/b2/">360° room tour</a>}
                   {!walk && <button type="button" onClick={() => pickLevel(level === unit.level ? 'Roof' : unit.level)}>{level === unit.level ? 'Show whole building' : 'Open this floor'}</button>}
                   {onEnquire && statusOf(unit.id) !== 'sold' && <button type="button" className={s.primary} onClick={() => onEnquire(unit)}>Enquire</button>}
                 </div>
