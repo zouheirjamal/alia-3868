@@ -1,0 +1,186 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Alïa 3868 · Simplex B floor 2 · 360 tour</title>
+<meta name="claude:search" content="A 360-degree room-by-room tour of a three-bedroom apartment: drag to look around the living room, kitchen and master bedroom, and tap the arrows or the floor plan to move between rooms. Resembles a real estate virtual tour or Street View inside a home.">
+<style>
+/* VOICE quiet, premium sales-office: the room is the whole screen, chrome is small and calm
+   IDEA a printed developer sales sheet laid over a live panorama (ADIBUILD burgundy and cream)
+   PICTURE the 360 room itself, full bleed; a small floor plan with "you are here"
+   COLOUR AND TYPE burgundy #6e2b3a, cream #f7f0e6, ink; Cormorant Garamond titles + Schibsted Grotesk text
+   LAYOUT room fills the viewport; title card top-left, rooms bar bottom, plan bottom-right; stacks on phones */
+:root{color-scheme:light;--bur:#6e2b3a;--cream:#f7f0e6;--ink:#1c1a19;--mute:#6b625c;--card:rgba(247,240,230,.92)}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;height:100%;background:#111;color:var(--ink);font:15px/1.5 "Schibsted Grotesk",system-ui,sans-serif;overflow:hidden}
+button{font:inherit;cursor:pointer;color:inherit}
+button:focus-visible,a:focus-visible{outline:2px solid var(--bur);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600&family=Schibsted+Grotesk:wght@400;600&display=swap" rel="stylesheet">
+</head>
+<body>
+<style>
+#view{position:fixed;inset:0;touch-action:none;cursor:grab}
+#view:active{cursor:grabbing}
+#view canvas{display:block;width:100%;height:100%}
+#fade{position:fixed;inset:0;background:var(--cream);opacity:1;pointer-events:none;transition:opacity .45s ease}
+.card{position:fixed;left:16px;top:16px;background:var(--card);backdrop-filter:blur(10px);border-radius:14px;padding:14px 18px 12px;max-width:min(360px,calc(100vw - 32px));border-top:3px solid var(--bur)}
+.card small{display:block;font-size:12px;letter-spacing:.06em;color:var(--mute)}
+.card h1{margin:2px 0 0;font:600 32px/1.05 "Cormorant Garamond",Georgia,serif;color:var(--bur)}
+.card p{margin:6px 0 0;font-size:13px;color:var(--mute)}
+.card a{color:var(--bur);font-size:13px;font-weight:600;text-decoration:none;display:inline-block;margin-top:8px;min-height:24px}
+.rooms{position:fixed;left:50%;bottom:18px;transform:translateX(-50%);display:flex;gap:6px;background:var(--card);backdrop-filter:blur(10px);border-radius:999px;padding:5px;max-width:calc(100vw - 32px);overflow-x:auto}
+.rooms button{border:0;background:none;border-radius:999px;padding:0 16px;min-height:42px;white-space:nowrap;font-weight:600;font-size:14px}
+.rooms button[aria-pressed=true]{background:var(--bur);color:var(--cream)}
+.plan{position:fixed;right:16px;bottom:16px;width:178px;background:var(--card);border-radius:14px;padding:8px;backdrop-filter:blur(10px)}
+.plan .wrap{position:relative;width:100%;aspect-ratio:415/750;background:url(plan_mini.jpg) center/cover;border-radius:8px;overflow:hidden}
+.plan svg{position:absolute;inset:0;width:100%;height:100%}
+.plan b{display:block;font-size:12px;color:var(--mute);font-weight:600;margin:0 2px 6px}
+.hot{position:fixed;left:0;top:0;transform:translate(-50%,-50%);border:0;display:flex;align-items:center;gap:8px;background:rgba(247,240,230,.94);color:var(--ink);border-radius:999px;padding:0 16px 0 8px;min-height:44px;font-weight:600;font-size:14px;box-shadow:0 6px 20px rgba(0,0,0,.25);white-space:nowrap}
+.hot i{width:28px;height:28px;border-radius:50%;background:var(--bur);display:grid;place-items:center}
+.hot i::after{content:"";width:8px;height:8px;border-top:2px solid var(--cream);border-right:2px solid var(--cream);transform:rotate(45deg);margin-left:-3px}
+.hint{position:fixed;left:50%;top:18px;transform:translateX(-50%);background:rgba(28,26,25,.6);color:#f7f0e6;font-size:13px;border-radius:999px;padding:7px 14px;white-space:nowrap;transition:opacity .6s}
+.note{position:fixed;left:16px;bottom:18px;max-width:300px;font-size:12px;color:#f7f0e6;background:rgba(28,26,25,.55);border-radius:10px;padding:8px 11px}
+#load{position:fixed;inset:0;display:grid;place-items:center;color:var(--bur);font:600 22px "Cormorant Garamond",serif;pointer-events:none}
+@media(max-width:760px){.plan{width:96px;padding:5px;bottom:74px;right:10px}.plan b{display:none}.note{display:none}.card{left:10px;top:10px;padding:10px 14px 8px}.card h1{font-size:24px}.card p{display:none}.card a{margin-top:4px}.hint{top:auto;bottom:74px;left:12px;transform:none;font-size:12px}.rooms{bottom:12px;left:10px;right:10px;transform:none;max-width:none;justify-content:flex-start;scroll-snap-type:x proximity}.rooms button{padding:0 12px;font-size:13px;flex:none;scroll-snap-align:start}}
+</style>
+<div id="view"></div>
+<div id="fade"></div>
+<div id="load">Loading the apartment… <span id="pct"></span></div>
+<div class="card">
+  <small>ALÏA 3868 · SIMPLEX B · FLOOR 2</small>
+  <h1 id="roomName">Living room</h1>
+  <p>208 m² apartment · 3 bedrooms · 15 m² storage room</p>
+  <a href="https://claude.ai/artifact/UURunP4d8iobYU9RzGsCdj">← Back to the building</a>
+</div>
+<div class="hint" id="hint">Drag to look around · tap an arrow to change room</div>
+<nav class="rooms" id="rooms" aria-label="Rooms"></nav>
+<div class="plan" aria-label="Floor plan"><b>You are here</b><div class="wrap"><svg id="planSvg" viewBox="0 0 415 750"></svg></div></div>
+<div class="note">Preview rendered from the 3D model on the ADIBUILD layout. Photoreal pass to follow. Heights are estimates; buildings outside are placeholders.</div>
+<div id="hots"></div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script>
+{
+// Plan coordinates in metres (x east, y towards the back of the plot). Headings in degrees from +x, anticlockwise.
+// Panoramas were rendered with the image centre facing +x and u growing clockwise: u = 0.5 - heading/360.
+const CM=[-2.75,-0.5], KD=[-2.0,3.95], BD=[-3.4,5.65], MD=[-2.58,10.22];   // corridor mouth and doorways (from the CAD door layer)
+const ROOMS={
+  living:{name:'Living room',file:'pano_living.jpg',x:-4.35,y:-2.75,start:-58,
+          links:[{to:'dining',t:[-5.4,-1.3],p:-14},{to:'kitchen',t:CM,p:-12},{to:'master',t:CM,p:-24}]},
+  dining:{name:'Dining',file:'pano_dining.jpg',x:-5.40,y:-1.30,start:140,
+          links:[{to:'living',t:[-4.35,-2.75],p:-16},{to:'kitchen',t:CM,p:-12},{to:'bedroom3',t:CM,p:-24}]},
+  kitchen:{name:'Kitchen',file:'pano_kitchen.jpg',x:-1.30,y:4.20,start:55,
+          links:[{to:'living',t:KD,p:-12},{to:'master',t:KD,p:-21},{to:'bedroom3',t:KD,p:-30}]},
+  master:{name:'Master bedroom',file:'pano_master.jpg',x:-2.60,y:11.60,start:14,
+          links:[{to:'living',t:MD,p:-12},{to:'kitchen',t:MD,p:-21},{to:'bedroom3',t:MD,p:-30}]},
+  bedroom3:{name:'Bedroom 3',file:'pano_bedroom3.jpg',x:-5.00,y:5.35,start:-107,
+          links:[{to:'living',t:BD,p:-12},{to:'kitchen',t:BD,p:-21},{to:'master',t:BD,p:-30}]}
+};
+for(const r of Object.values(ROOMS))for(const l of r.links){l.h=Math.atan2(l.t[1]-r.y,l.t[0]-r.x)*180/Math.PI;l.label=null}
+const ORDER=['living','dining','kitchen','master','bedroom3'];
+const view=document.getElementById('view');
+const renderer=new THREE.WebGLRenderer({antialias:true});
+renderer.setPixelRatio(Math.min(devicePixelRatio,2));
+view.appendChild(renderer.domElement);
+const scene=new THREE.Scene();
+const cam=new THREE.PerspectiveCamera(75,1,0.1,100);
+const mat=new THREE.ShaderMaterial({
+  side:THREE.BackSide,depthWrite:false,
+  uniforms:{a:{value:null},b:{value:null},mixv:{value:0}},
+  vertexShader:'varying vec3 d;void main(){d=position;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.0);}',
+  fragmentShader:`uniform sampler2D a;uniform sampler2D b;uniform float mixv;varying vec3 d;
+    vec2 uvOf(vec3 v){v=normalize(v);float h=atan(-v.z,v.x);float p=asin(clamp(v.y,-1.0,1.0));
+      return vec2(0.5-h/6.28318530718,0.5+p/3.14159265359);}
+    void main(){vec2 uv=uvOf(d);vec4 c=texture2D(a,uv);vec4 e=texture2D(b,uv);gl_FragColor=mix(c,e,mixv);}`
+});
+scene.add(new THREE.Mesh(new THREE.SphereGeometry(10,64,32),mat));
+const loader=new THREE.TextureLoader();
+const tex={};let loaded=0;
+function prep(t){t.minFilter=THREE.LinearFilter;t.generateMipmaps=false;t.wrapS=THREE.RepeatWrapping;t.anisotropy=renderer.capabilities.getMaxAnisotropy();return t}
+let cur=null,yaw=0,pitch=-4,fov=75,tYaw=0,tPitch=-4,tFov=75,idle=0,busy=false;
+const H=d=>d*Math.PI/180;
+function dir(hdeg,pdeg){const h=H(hdeg),p=H(pdeg);return new THREE.Vector3(Math.cos(h)*Math.cos(p),Math.sin(p),-Math.sin(h)*Math.cos(p))}
+// ---- UI ----
+const roomsNav=document.getElementById('rooms');
+roomsNav.innerHTML=ORDER.map(k=>`<button data-r="${k}" aria-pressed="false">${ROOMS[k].name}</button>`).join('');
+roomsNav.addEventListener('click',e=>{const b=e.target.closest('button');if(b)go(b.dataset.r)});
+const hots=document.getElementById('hots');
+const svg=document.getElementById('planSvg');
+const P=(x,y)=>[(450+(x+3.3)*71.43-40)*0.5,(750-(y-2.9)*71.43)*0.5];
+function drawPlan(){
+  const r=ROOMS[cur],[cx,cy]=P(r.x,r.y);
+  const a1=H(yaw-fov*0.45),a2=H(yaw+fov*0.45),R=60;
+  const pa=[cx+R*Math.cos(a1),cy-R*Math.sin(a1)],pb=[cx+R*Math.cos(a2),cy-R*Math.sin(a2)];
+  svg.innerHTML=`<path d="M${cx},${cy} L${pa[0].toFixed(1)},${pa[1].toFixed(1)} A${R},${R} 0 0 0 ${pb[0].toFixed(1)},${pb[1].toFixed(1)} Z" fill="rgba(110,43,58,.28)"/>`+
+    ORDER.map(k=>{const [x,y]=P(ROOMS[k].x,ROOMS[k].y);const on=k===cur;
+      return `<circle data-r="${k}" cx="${x}" cy="${y}" r="${on?10:8}" fill="${on?'#6e2b3a':'#f7f0e6'}" stroke="#6e2b3a" stroke-width="3" style="cursor:pointer"/>`}).join('');
+}
+svg.addEventListener('click',e=>{const c=e.target.closest('circle');if(c)go(c.dataset.r)});
+function buildHots(){
+  hots.innerHTML=ROOMS[cur].links.map((l,i)=>`<button class="hot" data-i="${i}"><i></i>${ROOMS[l.to].name}</button>`).join('');
+}
+hots.addEventListener('click',e=>{const b=e.target.closest('.hot');if(b){const l=ROOMS[cur].links[+b.dataset.i];go(l.to,l.h)}});
+function placeHots(){
+  const v=new THREE.Vector3();
+  [...hots.children].forEach((el,i)=>{
+    const l=ROOMS[cur].links[i];v.copy(dir(l.h,l.p??-16)).multiplyScalar(5).project(cam);
+    const on=v.z<1&&Math.abs(v.x)<1.1&&Math.abs(v.y)<1.1;
+    el.style.display=on?'flex':'none';
+    if(on)el.style.transform=`translate(${(v.x*0.5+0.5)*innerWidth}px,${(-v.y*0.5+0.5)*innerHeight}px) translate(-50%,-50%)`;
+  });
+}
+// ---- room changes: push in towards the doorway, fade, arrive ----
+const fade=document.getElementById('fade');
+function setRoom(k,arriveYaw){
+  const btn=roomsNav.querySelector(`[data-r="${k}"]`);if(btn)btn.scrollIntoView({block:'nearest',inline:'center'});
+  cur=k;mat.uniforms.a.value=tex[k];mat.uniforms.mixv.value=0;
+  yaw=tYaw=arriveYaw??ROOMS[k].start;pitch=tPitch=-4;fov=tFov=75;
+  document.getElementById('roomName').textContent=ROOMS[k].name;
+  for(const b of roomsNav.children)b.setAttribute('aria-pressed',b.dataset.r===k);
+  buildHots();drawPlan();try{history.replaceState(null,'','#'+k)}catch(e){}
+}
+function go(k,viaHeading){
+  if(busy||k===cur||!tex[k])return;busy=true;
+  if(viaHeading!==undefined){tYaw=viaHeading;tPitch=-6}
+  tFov=48;fade.style.opacity=1;
+  setTimeout(()=>{
+    const from=ROOMS[cur],to=ROOMS[k];
+    const arrive=Math.atan2(to.y-from.y,to.x-from.x)*180/Math.PI;  // keep facing the way we walked
+    setRoom(k,viaHeading!==undefined?arrive:undefined);fov=60;tFov=75;
+    fade.style.opacity=0;setTimeout(()=>busy=false,450);
+  },480);
+}
+// ---- input ----
+let drag=null;
+view.addEventListener('pointerdown',e=>{drag={x:e.clientX,y:e.clientY};view.setPointerCapture(e.pointerId);idle=0;document.getElementById('hint').style.opacity=0});
+view.addEventListener('pointermove',e=>{if(!drag)return;const k=fov/innerHeight;tYaw+=(e.clientX-drag.x)*k;tPitch=Math.max(-80,Math.min(80,tPitch+(e.clientY-drag.y)*k));drag={x:e.clientX,y:e.clientY}});
+addEventListener('pointerup',()=>drag=null);
+view.addEventListener('wheel',e=>{e.preventDefault();tFov=Math.max(35,Math.min(95,tFov+e.deltaY*0.04));idle=0},{passive:false});
+addEventListener('keydown',e=>{if(e.key==='ArrowLeft')tYaw+=8;if(e.key==='ArrowRight')tYaw-=8;idle=0});
+// ---- loop ----
+function size(){renderer.setSize(innerWidth,innerHeight,false);cam.aspect=innerWidth/innerHeight;cam.updateProjectionMatrix()}
+addEventListener('resize',size);size();
+const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+let last=performance.now();
+renderer.setAnimationLoop(t=>{
+  const dt=Math.min(0.05,(t-last)/1000);last=t;
+  if(!cur)return;
+  idle+=dt;if(idle>6&&!drag&&!busy&&!reduce)tYaw-=dt*3;
+  yaw+=(tYaw-yaw)*Math.min(1,dt*8);pitch+=(tPitch-pitch)*Math.min(1,dt*8);fov+=(tFov-fov)*Math.min(1,dt*5);
+  cam.fov=fov;cam.updateProjectionMatrix();
+  cam.lookAt(dir(yaw,pitch));
+  renderer.render(scene,cam);placeHots();
+  if(Math.round(t/100)%2===0)drawPlan();
+});
+// ---- load: first room first, then the rest ----
+const start=ROOMS[location.hash.slice(1)]?location.hash.slice(1):'living';
+function load(k){return new Promise((res,rej)=>loader.load(ROOMS[k].file,t=>{tex[k]=prep(t);loaded++;const pc=document.getElementById('pct');if(pc)pc.textContent=loaded+' / 5';res()},undefined,rej))}
+load(start).then(()=>{setRoom(start);setTimeout(()=>{const h=document.getElementById('hint');if(h)h.style.opacity=0},6000);document.getElementById('load').remove();fade.style.opacity=0;
+  return Promise.all(ORDER.filter(k=>k!==start).map(load))}).catch(()=>{document.getElementById('load').textContent='The tour could not load.'});
+}
+</script>
+</body>
+</html>
