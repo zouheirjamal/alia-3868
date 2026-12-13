@@ -3,7 +3,7 @@ import { OrbitControls } from 'three/examples/jsm/controls/OrbitControls.js';
 import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
 import { RoomEnvironment } from 'three/examples/jsm/environments/RoomEnvironment.js';
 import { LEVELS, UNITS, type Unit, type UnitStatus } from './units';
-import { STYLES, type StyleId, type SlotStyle } from './styles';
+import { STYLES, FIXED_STYLES, type StyleId, type SlotStyle } from './styles';
 
 export interface InteriorOptions {
   /** interior.glb */
@@ -20,6 +20,8 @@ export interface InteriorOptions {
   baseZ?: number;
   /** where the visitor starts: plan x, y and heading (radians) */
   start?: [number, number, number];
+  /** a fixed look from FIXED_STYLES (styles.ts) instead of the switchable styles */
+  fixedStyle?: string;
   /** start points on the unit's other levels, by level code (a duplex mezzanine: { M: [x, y, heading] }) */
   levelStarts?: Record<string, [number, number, number]>;
 }
@@ -221,13 +223,14 @@ export function createEngine(container: HTMLElement, o: EngineOptions): Engine {
     return t;
   }
   function interiorMaterial(slot: string, group: string, L: Loaded): THREE.Material {
-    const key = `${style}|${slot}|${group}|${L.idx}`;
+    const fixed = L.opt.fixedStyle ? FIXED_STYLES[L.opt.fixedStyle] : undefined;
+    const key = `${fixed ? L.opt.fixedStyle : style}|${slot}|${group}|${L.idx}`;
     let m = matCache.get(key);
     if (m) return m;
     if (slot === 'Light_Emit') m = new THREE.MeshBasicMaterial({ color: 0xfff1dc, toneMapped: false });
     else if (slot === 'Glass' || slot === 'Glass_Rail') m = new THREE.MeshStandardMaterial({ color: 0xdfeef2, roughness: 0.05, metalness: 0.1, transparent: true, opacity: slot === 'Glass' ? 0.14 : 0.22, depthWrite: false, side: THREE.DoubleSide });
     else {
-      const d: SlotStyle = STYLES[style][slot] ?? { color: '#cccccc', rough: 0.7 };
+      const d: SlotStyle = (fixed ?? STYLES[style])[slot] ?? { color: '#cccccc', rough: 0.7 };
       const sm = new THREE.MeshStandardMaterial({ color: d.color ?? '#ffffff', roughness: d.rough ?? 0.7, metalness: d.metal ?? 0 });
       const tb = L.opt.texBase ?? L.opt.base;
       if (d.map) sm.map = tex(tb, d.map, d.size ?? 1, true);

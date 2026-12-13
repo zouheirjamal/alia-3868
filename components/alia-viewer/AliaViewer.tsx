@@ -79,7 +79,7 @@ export default function AliaViewer({
     const list: InteriorOptions[] = [{ url: interiorBase + 'interior.glb', propsUrl: interiorBase + 'props.glb', base: interiorBase, unitIds: interiorUnitIds }];
     const db = duplexBase === undefined ? interiorBase.replace(/[^/]+\/$/, '') + 'duplex-a/' : duplexBase;
     // Block A duplex: built at ground level; starts inside the entrance door, the level rail moves to the gallery upstairs
-    if (db) list.push({ url: db + 'interior.glb', propsUrl: db + 'props.glb', base: db, texBase: interiorBase, unitIds: ['A-D'], baseZ: 0, start: [-17.3, -1.9, 2.37], levelStarts: { M: [-18.15, 2.7, 2.94] } });
+    if (db) list.push({ url: db + 'interior.glb', propsUrl: db + 'props.glb', base: db, texBase: interiorBase, unitIds: ['A-D'], baseZ: 0, fixedStyle: 'adibuild', start: [-17.2, -1.9, 2.3], levelStarts: { M: [-18.15, 2.6, 2.94] } });
     return list;
   }, [interiors, interiorBase, interiorUnitIds, duplexBase]);
   const [styleId, setStyleId] = useState<StyleId>(defaultStyle);
@@ -150,6 +150,7 @@ export default function AliaViewer({
   };
   const pickStyle = (id: StyleId) => { setStyleId(id); engine.current?.setStyle(id); };
   const furnished = (id: string) => interiorList.some((i) => i.unitIds.includes(id));
+  const fixedLook = !!interiorList.find((i) => walkUnit && i.unitIds.includes(walkUnit))?.fixedStyle;
   const pad = (k: string) => ({
     onPointerDown: () => engine.current?.key('pad' + k, true),
     onPointerUp: () => engine.current?.key('pad' + k, false),
@@ -254,9 +255,11 @@ export default function AliaViewer({
 
       {walk && interior !== 'off' && (
         <div className={s.styles} role="group" aria-label="Interior style">
-          {interior === 'loading' ? <span>Loading the furnished interior…</span> : (Object.keys(STYLE_LABELS) as StyleId[]).map((k) => (
-            <button type="button" key={k} aria-pressed={styleId === k} onClick={() => pickStyle(k)}>{STYLE_LABELS[k]}</button>
-          ))}
+          {interior === 'loading' ? <span>Loading the furnished interior…</span>
+            : fixedLook ? <span>Developer&apos;s design</span>
+            : (Object.keys(STYLE_LABELS) as StyleId[]).map((k) => (
+              <button type="button" key={k} aria-pressed={styleId === k} onClick={() => pickStyle(k)}>{STYLE_LABELS[k]}</button>
+            ))}
         </div>
       )}
       {walk && (

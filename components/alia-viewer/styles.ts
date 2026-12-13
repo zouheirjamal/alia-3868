@@ -73,3 +73,40 @@ export const STYLES: Record<StyleId, Record<string, SlotStyle>> = {
     Frame: { color: '#3b2f24', rough: 0.35, metal: 0.8 },
   },
 };
+
+// Fixed looks: an interior that reproduces a specific design (no style chips while it is on screen).
+export const FIXED_STYLES: Record<string, Record<string, SlotStyle>> = {
+  // ADIBUILD's Duplex A deck: silver striated marble, walnut and oak, bronze, burgundy accents, wood floors upstairs
+  adibuild: {
+    ...COMMON,
+    Wall: { color: '#f3f0ea', map: 'plaster', size: 2, rough: 0.9 },
+    Floor: { map: 'marble_grey', size: 2.4, rough: 0.28 },
+    Floor_Wood: { map: 'wood_oak', normal: 'wood_oak_n', size: 2, rough: 0.5 },
+    Stone: { map: 'marble_slab', size: 1.4, rough: 0.22 },
+    Stone_Dark: { color: '#c9c9cc', map: 'marble_stair', size: 1.6, rough: 0.25 },
+    Wood: { map: 'wood_walnut', size: 1.6, rough: 0.5 },
+    Panel_Oak: { map: 'oak_panel', size: 2.4, rough: 0.55 },
+    Bronze: { color: '#a78f73', rough: 0.45, metal: 0.35 },
+    Relief: { color: '#f4f1eb', rough: 0.85 },
+    Fabric_Main: { color: '#dedbd4', map: 'fabric', normal: 'fabric_n', size: 0.35, rough: 0.95 },
+    Fabric_Accent: { color: '#b3a390', map: 'fabric', normal: 'fabric_n', size: 0.35, rough: 0.95 },
+    Fabric_Burgundy: { color: '#8a5a5c', map: 'fabric', normal: 'fabric_n', size: 0.35, rough: 0.95 },
+    Fabric_Blush: { color: '#ead9d0', map: 'fabric', normal: 'fabric_n', size: 0.35, rough: 0.95 },
+    Fabric_Grey: { color: '#6e6f73', map: 'fabric', normal: 'fabric_n', size: 0.35, rough: 0.95 },
+    Bedding: { color: '#f6f4f0', map: 'fabric', size: 0.4, rough: 0.95 },
+    Rug: { color: '#e6ddcf', map: 'rug', size: 2.5, rough: 1 },
+    Rug_Burgundy: { color: '#7c3336', map: 'rug', size: 2.5, rough: 1 },
+    Rug_Pink: { color: '#dcb9ae', map: 'rug', size: 2.5, rough: 1 },
+    Cabinet: { color: '#cdbfa9', rough: 0.4 },
+    Cabinet_Dark: { color: '#2b2b2e', rough: 0.35 },
+    Black: { color: '#121213', rough: 0.4 },
+    Concrete: { color: '#a9a8a3', map: 'plaster', size: 1.5, rough: 0.9 },
+    Metal: { color: '#1b1b1c', rough: 0.4, metal: 1 },
+    Curtain: { color: '#f5f2ea', rough: 0.95 },
+    Plant_Pot: { color: '#d9d4ca', rough: 0.8 },
+    Art: { map: 'art_red', size: 3.0, rough: 0.8 },
+    Plant_Leaf: { color: '#3c5a33', rough: 0.9 },
+    Grass: { color: '#567a3c', rough: 1 },
+    Frame: { color: '#232324', rough: 0.45, metal: 0.6 },
+  },
+};

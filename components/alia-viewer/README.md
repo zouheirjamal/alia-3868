@@ -60,10 +60,14 @@ Lighting is baked once in Blender Cycles (`pipeline/build_interior.py`, `pack_li
 
 ### Block A duplex
 
-Walking into unit `A-D` loads `public/models/duplex-a/` (interior 4.8 MB, props 8.7 MB, two lightmaps): ground floor with the
-double-height salon, dining, living room, kitchen, maid's room, garden and backyard, and the mezzanine with three bedrooms and a study.
-The level rail ("Ground" / "Mezz") moves the visitor between the two floors; the stair itself is not walkable.
-Built by `pipeline/build_duplex_a.py`. **Estimated:** room uses, furniture, the internal stair and the gallery that links it to the
-bedrooms are not in the plan data; they follow the pattern of ADIBUILD's Duplex B sheet. Disable with `duplexBase={null}`.
-Other interiors can be added with the `interiors` prop (see `InteriorOptions` in `engine.ts`).
+Walking into unit `A-D` loads `public/models/duplex-a/`: the ground floor (double-height salon and dining, living room, kitchen,
+maid's room, guest WC, garden, backyard) and the first floor (two master bedrooms, two bedrooms). The level rail ("Ground" / "Mezz")
+moves the visitor between the floors; the stair itself is not walkable.
 
+It follows ADIBUILD's "Duplex A" deck: room uses and sizes, the U-shaped marble stair beside the dining area, the curved sofa and the
+two facing sofas, the TV feature wall, the U-shaped walnut kitchen, the panelled living room, bed positions, garden 9.50 x 6.90 m and
+backyard 7.50 x 5.00 m, and the material palette. It uses one fixed look (`fixedStyle: 'adibuild'` in `styles.ts`), so the style chips
+are replaced by "Developer's design". The furniture is built from simple shapes: it stands in for the designer pieces in the renders.
+**Still estimated:** all heights, and which lane of the stair is the lower flight.
+Built by `pipeline/build_duplex_a.py` (textures: `make_duplex_textures.py`). Disable with `duplexBase={null}`; add other interiors
+with the `interiors` prop (see `InteriorOptions` in `engine.ts`).
