@@ -101,6 +101,7 @@ export const FIXED_STYLES: Record<string, Record<string, SlotStyle>> = {
     Cabinet_Dark: { color: '#2b2b2e', rough: 0.35 },
     Black: { color: '#121213', rough: 0.4 },
     Concrete: { color: '#a9a8a3', map: 'plaster', size: 1.5, rough: 0.9 },
+    Ceramic: { color: '#f6f6f3', rough: 0.2 },
     Metal: { color: '#1b1b1c', rough: 0.4, metal: 1 },
     Curtain: { color: '#f5f2ea', rough: 0.95 },
     Plant_Pot: { color: '#d9d4ca', rough: 0.8 },

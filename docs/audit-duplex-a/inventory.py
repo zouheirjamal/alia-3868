@@ -38,5 +38,7 @@ a="# ---------------- lightmap UVs, lighting ----------------"; assert s.count(a
 a='exec(seg("PREP=", "place(\'coffee_table_round_01\'"))                                # desel, load, place\n'
 assert s.count(a)==1
 s=s.replace(a,a+"PLACED_PROPS=[]\n_place=place\ndef place(aid,x,y,rot=0,z=0.0,scale=1.0,dec=1.0):\n    PLACED_PROPS.append(dict(aid=aid,x=x,y=y,z=Z+z,rot=rot,scale=scale)); return _place(aid,x,y,rot,z,scale,dec)\n")
+open('/home/user/alia/out/audit/hooked_src.py','w').write(s)
+if os.environ.get('SRC_ONLY'): sys.exit()
 sys.argv=['build_duplex_a.py']; __file__=SRC
 exec(compile(s,'DUPLEX','exec'))

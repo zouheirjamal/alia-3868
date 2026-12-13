@@ -3,7 +3,7 @@ from PIL import Image, ImageDraw, ImageFont
 from shapely.geometry import Polygon, MultiPoint
 from shapely.ops import unary_union
 inv=json.load(open('inventory.json')); R=inv['regions']; AL=json.load(open('align.json'))
-src=open('/home/user/alia/web/pipeline/build_duplex_a.py').read().split('\n')
+src=open('/home/user/alia/out/audit/hooked_src.py').read().split('\n')
 def geom(k): return unary_union([Polygon(q['outer'],q['holes']).buffer(0) for q in R[k]])
 SKIP={'Light_Emit','Curtain','Frame','Relief','Metal','Rug','Rug_Pink','Rug_Burgundy','Art','Screen','Black','Panel_Oak','Bronze'}
 def groups(level):
