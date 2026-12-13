@@ -4,7 +4,7 @@ Source for the layout and the look: ADIBUILD's "Duplex A" deck (plans with room 
     curved sofa + facing sofas in the salon, TV feature wall, U-shaped walnut kitchen, panelled living room, four bedrooms and
     their bed positions, garden 9.50 x 6.90 m, backyard 7.50 x 5.00 m, material palette.
   STILL ASSUMED (no source): all heights (ground 3.40 m, first floor 3.20 m, slab 0.30 m), window sills and heads, door heads,
-    the solid band between the two storeys of the front glazing, riser height. Furniture is built from simple shapes.
+    the transom and head heights of the double-height front glazing, riser height. Furniture is built from simple shapes.
   Audited against the deck on 13 Dec 2026 (docs/audit-duplex-a/): positions are read off its rendered plans.
 Walls, windows and door openings come from the architect's CAD (plan.json). Helpers are taken from build_interior.py.
 usage: python build_duplex_a.py [--preview [--only=<view>]] [--nobake]      (run after build_blender.py)"""
@@ -72,7 +72,8 @@ def up(g, z0, mat='Wall', keep='sides'):                 # ground element: stops
     sh.extrude(g.intersection(under), z0, CEIL_G, mat, keep=keep if keep != 'notbottom' else 'sides')
     sh.extrude(g.difference(under), z0, ZM, mat, keep=keep)
 up(wallsG, ZG, keep='notbottom')
-up(hdrG, ZG + HEAD_DOOR, keep='nottop'); sh.extrude(stdG, ZG, ZG + SILL, 'Wall', keep='notbottom'); up(unary_union([stdG, fullG]), ZG + HEAD, keep='nottop')
+FRONT = fullG.intersection(box(-30, -7.6, 0, -6.6))          # front glazing of the double-height salon
+up(hdrG, ZG + HEAD_DOOR, keep='nottop'); sh.extrude(stdG, ZG, ZG + SILL, 'Wall', keep='notbottom'); up(unary_union([stdG, fullG.difference(FRONT)]), ZG + HEAD, keep='nottop')
 sh.extrude(wallsM, ZM, CEIL_T, 'Wall', keep='sides')
 sh.extrude(hdrM, ZM + HEAD_DOOR, CEIL_T, 'Wall', keep='nottop'); sh.extrude(stdM, ZM, ZM + SILL, 'Wall', keep='notbottom')
 sh.extrude(unary_union([stdM, fullM]), ZM + HEAD, CEIL_T, 'Wall', keep='nottop')
@@ -105,6 +106,7 @@ def glazing(std, full, z):
             m = (p0 + p1) / 2
             for zz in (lo, z + HEAD - 0.05): fu.box(m.x, m.y, zz, L, 0.07, 0.05, 'Frame', rot=ang, bev=0.004, seg=1)
 glazing(stdG, fullG, ZG); glazing(stdM, fullM, ZM)
+gl.extrude(pane(FRONT), ZG + HEAD, ZM, 'Glass')          # renders: double-height glass. ASSUMED: transoms at 2.40 m and 3.40 m, head at 5.80 m
 # front corners: the rendered plan shows curved corner glazing; the extracted outline leaves two 0.5 m gaps there. ASSUMED straight glass closes them.
 for gx0, gx1 in ((-21.86, -21.34), (-14.62, -14.11)): gl.extrude(box(gx0, -7.70, gx1, -7.66), ZG, ZG + HEAD, 'Glass')
 # ---- internal stair, from the deck's two plans: lower flight in the NORTH lane rising west from the hall (the ground plan
@@ -140,6 +142,7 @@ for q in polys(hdrG):
 # ---------------- furniture: positions read off the deck's rendered plans (metres, +-5 cm); finishes from the renders.
 # Pieces are simple stand-ins for the designer models. Where the rendered plan and a render disagree, the plan is followed.
 exec(seg("placed=[]\nclass At", "def downlight"))                                 # At, sofa, chair, bed, nightstand
+# sofa(x, y, rot): the seat faces south at rot 180, north at 0, EAST at -90 and WEST at 90. A sofa on a west wall needs -90.
 lights = []
 def downlight(x, y, ceil): fu.cyl(x, y, ceil - 0.016, 0.055, 0.006, 'Light_Emit', seg=16); lights.append((x, y, ceil - 0.12, 180, 'SPOT'))
 def rug(x, y, w, d, mat='Rug', dz=0.0): fu.box(x, y, Z + dz, w, d, 0.012, mat, bev=0.004, seg=1)
@@ -161,15 +164,15 @@ def lounge(ox, oy, rot, fab):                                                   
     a = At(ox, oy, rot)
     a.cush(0, 0, 0.0, 0.80, 0.78, 0.40, fab, puff=0.03, r=0.18); a.cush(0, -0.30, 0.30, 0.78, 0.20, 0.42, fab, puff=0.04, r=0.10, seed=1)
     for sx in (-1, 1): a.cush(sx * 0.33, -0.02, 0.30, 0.16, 0.66, 0.24, fab, puff=0.03, r=0.07, seed=2)
-def bedx(ox, oy, rot, w, base, head, cover='Bedding', hh=1.05, hw=0.5, tag='bed'):   # headboard at local +y
-    a = At(ox, oy, rot, tag)
-    a.cush(0, 0, 0.04, w + 0.06, 2.04, 0.28, base, puff=0.004, r=0.05)
-    a.cush(0, -0.02, 0.32, w, 1.96, 0.22, 'Bedding', puff=0.012, r=0.07)
-    a.cush(0, 1.07, 0.04, w + hw, 0.12, hh, head, puff=0.03, r=0.10)
-    a.cush(0, -0.30, 0.515, w + 0.04, 1.40, 0.065, cover, puff=0.02, r=0.03, seed=1)
+def bedx(ox, oy, rot, w, base, head, cover='Bedding', hh=1.05, hw=0.5, tag='bed', Lb=2.04):   # headboard at local +y; w and Lb are the outer size
+    a = At(ox, oy, rot, tag); w = w - 0.06
+    a.cush(0, 0, 0.04, w + 0.06, Lb, 0.28, base, puff=0.004, r=0.05)
+    a.cush(0, -0.02, 0.32, w, Lb - 0.08, 0.22, 'Bedding', puff=0.012, r=0.07)
+    a.cush(0, Lb / 2 + 0.05, 0.04, w + hw, 0.12, hh, head, puff=0.03, r=0.10)
+    a.cush(0, -0.30, 0.515, w + 0.04, Lb - 0.64, 0.065, cover, puff=0.02, r=0.03, seed=1)
     for sx in ((-1, 1) if w > 1.3 else (0,)):
         a.cush(sx * w / 4, 0.72, 0.535, min(0.66, w - 0.2), 0.42, 0.15, 'Bedding', puff=0.05, r=0.07, seed=4)
-    placed.append((tag, Polygon([a.w(sx * w / 2, sy * 1.02) for sx, sy in ((-1, -1), (1, -1), (1, 1), (-1, 1))])))
+    placed.append((tag, Polygon([a.w(sx * w / 2, sy * Lb / 2) for sx, sy in ((-1, -1), (1, -1), (1, 1), (-1, 1))])))
 def stand(ox, oy, mat='Black', r=0.18): fu.cyl(ox, oy, Z, r, 0.46, mat, seg=28)
 def door(hx, hy, ang, w):                                                         # leaf drawn open: from the hinge, along `ang` (deg)
     c, sn = math.cos(math.radians(ang)), math.sin(math.radians(ang))
@@ -200,7 +203,8 @@ fu.cyl(-20.50, -5.20, Z, 0.30, 0.42, 'Stone', seg=32); fu.cyl(-19.85, -4.05, Z +
 lounge(-19.70, -6.50, 15, 'Rug_Burgundy')
 # --- east bay (plan): two sofas facing each other, six cube tables (five walnut, one terracotta), TV on the east wall
 BY = -4.95
-rug(-15.85, BY, 3.3, 2.2, 'Rug')
+from shapely import affinity
+fu.extrude(affinity.scale(Point(-15.85, BY).buffer(1.0, 48), 1.72, 1.12), Z, Z + 0.012, 'Rug', keep='notbottom')          # oval rug 3.45 x 2.25 (plan)
 sofa(-15.55, -3.48, 180, L=2.9, tag='sofa_n'); sofa(-15.70, -6.30, 0, L=2.85, tag='sofa_s')
 for ix, cxx in enumerate((-16.30, -15.75, -15.20)):
     for iy, cyy in enumerate((-4.65, -5.20)):
@@ -224,22 +228,22 @@ for x0 in (-21.25, -15.9):                                                      
 #     TV unit on the east wall; oak panelling (renders)
 fu.box(-22.345, 5.75, 0.0, 0.03, 4.3, CEIL_G, 'Panel_Oak', bev=0.003, seg=1); fu.box(-18.61, 6.65, 0.0, 0.03, 2.5, CEIL_G, 'Panel_Oak', bev=0.003, seg=1)
 rug(-20.45, 5.30, 1.40, 3.10)
-sofa(-21.80, 5.72, 90, L=4.0, fab='Fabric_Accent', tag='sofa_l1'); sofa(-20.80, 7.24, 180, L=1.2, fab='Fabric_Accent', tag='sofa_l2', pillows=False)
+sofa(-21.80, 5.72, -90, L=4.0, fab='Fabric_Accent', tag='sofa_l1'); sofa(-20.80, 7.24, 180, L=1.2, fab='Fabric_Accent', tag='sofa_l2', pillows=False)
 a = At(-20.55, 5.75, 0, 'table_l1'); a.box(0, 0, 0.0, 0.50, 1.30, 0.30, 'Rug_Pink', bev=0.01)
 a = At(-20.25, 4.97, 0, 'table_l2'); a.box(0, 0, 0.0, 0.40, 1.05, 0.34, 'Wood', bev=0.01)
 a = At(-18.88, 6.55, 0, 'console_l'); a.box(0, 0, 0.30, 0.40, 2.30, 0.28, 'Rug_Burgundy', bev=0.008); fu.box(-18.64, 6.60, 1.2, 0.04, 1.4, 0.75, 'Screen', bev=0.006, seg=1)
 # --- kitchen (plan): counter with sink under the north window, counter with hob on the west wall, run of units on the south wall
 a = At(0, 0, 0, 'kitchen')
-a.box(-16.50, 7.53, 0.10, 3.76, 0.60, 0.78, 'Wood', bev=0.006, seg=1); a.box(-16.50, 7.52, 0.88, 3.78, 0.62, 0.04, 'Stone', bev=0.006, seg=1)
+a.box(-16.60, 7.53, 0.10, 3.56, 0.60, 0.78, 'Wood', bev=0.006, seg=1); a.box(-16.60, 7.52, 0.88, 3.58, 0.62, 0.04, 'Stone', bev=0.006, seg=1)   # stops at the corner column (x -14.78)
 fu.box(-16.50, 7.52, 0.925, 0.75, 0.42, 0.006, 'Black', bev=0.002, seg=1)                                                            # sink
-a.box(-18.12, 6.25, 0.10, 0.55, 1.90, 0.78, 'Wood', bev=0.006, seg=1); a.box(-18.11, 6.25, 0.88, 0.57, 1.92, 0.04, 'Stone', bev=0.006, seg=1)
+a.box(-18.10, 6.30, 0.10, 0.55, 1.80, 0.78, 'Wood', bev=0.006, seg=1); a.box(-18.09, 6.30, 0.88, 0.57, 1.82, 0.04, 'Stone', bev=0.006, seg=1)
 fu.box(-18.13, 6.20, 0.925, 0.50, 0.90, 0.006, 'Black', bev=0.002, seg=1); fu.box(-17.84, 6.2, 0.18, 0.02, 0.60, 0.60, 'Black', bev=0.004, seg=1)   # hob, oven
-a.box(-16.17, 3.91, 0.0, 3.30, 0.58, 2.35, 'Wood', bev=0.006, seg=1); fu.box(-16.6, 4.21, 0.9, 0.6, 0.02, 0.9, 'Black', bev=0.004, seg=1)             # south units (render: tall walnut units)
-fu.box(-18.27, 6.27, 1.50, 0.34, 1.95, 0.80, 'Cabinet', bev=0.006, seg=1)
-for x, wd in ((-17.9, 0.8), (-15.1, 0.9)): fu.box(x, 7.73, 1.50, wd, 0.34, 0.80, 'Cabinet', bev=0.006, seg=1)
-fu.box(-16.47, 7.905, 0.92, 3.7, 0.02, 0.56, 'Stone', bev=0.002, seg=1)
+a.box(-16.11, 3.92, 0.0, 3.18, 0.58, 2.35, 'Wood', bev=0.006, seg=1); fu.box(-16.6, 4.21, 0.9, 0.6, 0.02, 0.9, 'Black', bev=0.004, seg=1)             # south units (render: tall walnut units)
+fu.box(-18.24, 6.30, 1.50, 0.30, 1.80, 0.80, 'Cabinet', bev=0.006, seg=1)
+for x, wd in ((-17.9, 0.8), (-15.25, 0.8)): fu.box(x, 7.68, 1.50, wd, 0.30, 0.80, 'Cabinet', bev=0.006, seg=1)
+fu.box(-16.60, 7.845, 0.92, 3.56, 0.02, 0.56, 'Stone', bev=0.002, seg=1)
 # --- maid's room and its WC, guest WC and basin lobby (plan)
-bedx(-13.15, 5.70, 0, 0.9, 'Fabric_Accent', 'Fabric_Accent', hw=0.1, tag='bed_maid')
+bedx(-13.15, 5.64, 0, 0.9, 'Fabric_Accent', 'Fabric_Accent', hw=0.1, tag='bed_maid', Lb=1.93)   # plan: 0.90 x 1.95, y 4.60 .. 6.55
 basin(-14.15, 4.10, 0.40, 0.40); wc(-13.00, 4.00, 90)
 wc(-16.75, 1.90, 90); basin(-16.65, 0.88, 0.50, 0.70)
 # --- doors, drawn open as on the plan (hinge x, y; direction of the open leaf; width)
@@ -250,7 +254,7 @@ door(-14.40, 5.35, 90, 0.60)         # maid's room: folded back against the wall
 door(-13.95, 4.55, 0, 0.25)          # maid's WC: folding door, shown folded
 # --- backyard (plan): L-shaped sofa in the north-west corner, timber deck mat, round table with four chairs, lounge chair,
 #     bar counter with two stools, appliance and sink on the east wall, planter along the north wall
-sofa(-20.62, 11.95, 180, L=1.55, fab='Fabric_Accent', tag='sofa_y1'); sofa(-21.80, 10.00, 90, L=3.0, fab='Fabric_Accent', tag='sofa_y2')
+sofa(-20.62, 11.95, 180, L=1.55, fab='Fabric_Accent', tag='sofa_y1'); sofa(-21.80, 10.00, -90, L=3.0, fab='Fabric_Accent', tag='sofa_y2')
 fu.box(-20.35, 9.90, Z, 0.80, 1.60, 0.03, 'Wood', bev=0.004, seg=1)
 fu.cyl(-17.45, 11.30, Z, 0.07, 0.72, 'Cabinet_Dark', seg=12); fu.cyl(-17.45, 11.30, Z + 0.72, 0.60, 0.04, 'Concrete', seg=36)
 for k in range(4): ang = math.radians(45 + 90 * k); dchair(-17.45 + 0.90 * math.cos(ang), 11.30 + 0.90 * math.sin(ang), math.degrees(ang) + 90, fab='Fabric_Grey', leg='Cabinet_Dark')
@@ -261,7 +265,7 @@ a = At(-15.15, 10.05, 0, 'appliance'); a.box(0, 0, 0.0, 0.40, 0.70, 0.90, 'Black
 a = At(-15.20, 8.70, 0, 'sink_y'); a.box(0, 0, 0.0, 0.50, 0.50, 0.90, 'Concrete', bev=0.01)
 # --- front garden (plan): outdoor sectional on the paved terrace along the west side, two timber tables,
 #     round dark table with four chairs under a parasol in the south-east, shrubs on the south edge
-sofa(-21.27, -9.17, 180, L=2.55, fab='Fabric_Grey', tag='sofa_g1', pillows=False); sofa(-21.92, -13.05, 90, L=3.9, fab='Fabric_Grey', tag='sofa_g2', pillows=False)
+sofa(-21.27, -9.17, 180, L=2.55, fab='Fabric_Grey', tag='sofa_g1', pillows=False); sofa(-21.92, -13.05, -90, L=3.9, fab='Fabric_Grey', tag='sofa_g2', pillows=False)
 fu.cushion(-20.65, -14.35, Z + 0.05, 1.25, 1.25, 0.38, 'Fabric_Grey', puff=0.01, r=0.06)
 a = At(-21.95, -10.45, 0, 'table_g1'); a.box(0, 0, 0.0, 1.20, 1.15, 0.30, 'Wood', bev=0.01)
 fu.box(-19.95, -11.80, Z, 1.05, 2.10, 0.03, 'Wood', bev=0.004, seg=1); a = At(-19.95, -12.05, 0, 'table_g2'); a.box(0, 0, 0.03, 0.45, 0.45, 0.30, 'Bedding', bev=0.04, seg=3)
@@ -276,7 +280,7 @@ nG = len(placed)
 Z = ZM
 # --- master bedroom 1 (north-east; plan): bed on the east wall at (-15.95, 11.78), walnut side table north, round side table south,
 #     wardrobe strip on the west side y 8.75 .. 12.30, marble vanity with a stool north of it; mauve bed and bronze panel from the render
-bedx(-15.95, 11.78, -90, 1.8, 'Fabric_Burgundy', 'Fabric_Burgundy', cover='Fabric_Blush', hh=1.15, tag='bed_m1')
+bedx(-15.95, 11.78, -90, 1.85, 'Fabric_Burgundy', 'Fabric_Burgundy', cover='Fabric_Blush', hh=1.15, tag='bed_m1')
 fu.box(-14.915, 11.78, Z + 0.9, 0.03, 1.7, 1.7, 'Bronze', bev=0.4, seg=6)
 a = At(-15.10, 13.00, 0, 'ns_m1'); a.box(0, 0, 0.0, 0.40, 0.40, 0.45, 'Wood', bev=0.01); stand(-15.12, 10.55)
 a = At(-18.55, 10.52, 0, 'wardrobe_m1'); a.box(0, 0, 0, 0.60, 3.55, 2.5, 'Cabinet', bev=0.006, seg=1)
@@ -286,7 +290,7 @@ a = At(-18.53, 12.92, 0, 'vanity_m1'); a.box(0, 0, 0.0, 0.58, 1.22, 0.78, 'Stone
 fu.box(-22.415, 11.55, Z, 0.03, 3.9, 1.15, 'Wood', bev=0.003, seg=1)
 for iy in range(6):
     for iz in range(2): fu.box(-22.415, 9.95 + iy * 0.64, Z + 1.25 + iz * 0.64, 0.03, 0.58, 0.58, 'Relief', bev=0.012, seg=1)
-bedx(-21.42, 12.12, 90, 1.8, 'Fabric_Main', 'Fabric_Main', hh=1.0, hw=0.1, tag='bed_m2')
+bedx(-21.45, 12.12, 90, 1.85, 'Fabric_Main', 'Fabric_Main', hh=1.0, hw=0.1, tag='bed_m2')
 a = At(-22.22, 13.38, 0, 'ns_m2'); a.box(0, 0, 0.0, 0.36, 0.36, 0.45, 'Wood', bev=0.01); stand(-22.22, 10.93)
 a = At(-21.20, 9.92, 0, 'wardrobe_m2'); a.box(0, 0, 0, 2.46, 0.58, 2.5, 'Wood', bev=0.006, seg=1)
 a = At(-19.24, 12.18, 0, 'vanity_m2'); a.box(0, 0, 0.72, 0.38, 1.45, 0.05, 'Stone', bev=0.15, seg=5)

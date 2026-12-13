@@ -206,7 +206,7 @@ def downlight(x,y): fu.cyl(x,y,CEIL-0.016,0.055,0.006,'Light_Emit',seg=16); ligh
 lights=[]
 # -- salon: lounge by the front glazing, second seating + TV wall, dining at the back-left
 fu.box(-6.35,-4.75,Z,3.6,2.6,0.012,'Rug',bev=0.004,seg=1)
-sofa(-6.35,-3.35,180,L=2.6); sofa(-8.15,-4.9,90,L=2.0,tag='sofa2')
+sofa(-6.35,-3.35,180,L=2.6); sofa(-8.15,-4.9,-90,L=2.0,tag='sofa2')   # on the west wall, facing east into the room (rot 90 faced the wall)
 fu.box(-1.75,-5.0,Z,2.4,3.0,0.012,'Rug',bev=0.004,seg=1)
 sofa(-2.75,-5.0,-90,L=2.2,tag='sofa3')
 a=At(0.02,-5.0,0,'tv'); a.box(0.16,0,0.95,0.04,1.55,0.88,'Screen',bev=0.006,seg=1)
