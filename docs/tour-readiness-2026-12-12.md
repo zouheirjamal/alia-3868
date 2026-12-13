@@ -61,3 +61,27 @@ Guide `guide_living_a`, one 2K image per model, same prompt, files in `docs/guid
 
 Both lose the ceiling-recess edge at the top right (low contrast, not a moved wall). The view through the glazing is invented in both.
 Step 2 (two more views in the approved hero's style) waits for the hero choice.
+
+## Update 13 Dec 2026: audit items closed on `claude/project-thread-tmkfnm`
+This branch merges `duplex-a-audit-fixes` (Block A duplex, 25 + 2 audit fixes, sofas turned to face the room, both interiors
+rebaked in 4c9ef65) with `b2-360-tour`, and closes the B2 tour items that need no new drawing:
+
+- **Panoramas re-rendered with the golden-hour sun** (all five, 2560 x 1280, 16 samples) and the mini plan. Sunlight now enters the
+  rooms. The sun direction is still an assumption (front taken as south-west); the tour note now says so.
+- **Kitchen rebuilt as the sheet was read on 12 Dec**: counter with hob and sink on the south wall, fridge and oven columns on the
+  east wall, walnut tall unit on the west wall, no island and no stools; the peninsula pendants are gone. The counter stops at
+  x -1.05 so the open kitchen door does not lie against it. Positions are approximate: the sheet itself is not in this workspace,
+  so this follows the written description above and should be checked against the sheet.
+- **Dining sideboard** on the north wall (1.60 m walnut). The table moved 0.35 m south to keep a 0.4 m gap.
+- **Entrance console** with a mirror on the hall's south wall beside the front door.
+- **Kitchen viewpoint** moved to (-0.20, 4.60): the old one stood in the door swing, 0.15 m from the tall unit.
+- Layout check of the duplex (both levels) and the Block B simplex from fresh top views: every sofa and chair faces the room
+  or its table; beds have their heads on solid walls. Nothing changed there.
+
+### Still open (needs ADIBUILD or the architect; not guessed)
+1. Which room is the master (the en-suite opens into the Logia room). The tour still labels the back-right room "Master bedroom".
+2. Logia outer wall: fully glazed (CAD) or solid with a bed head (sheet). Bedroom 3's furniture waits for this.
+3. Duplex front glazing: transom and head heights need a section drawing.
+4. North arrow / site orientation (sun direction) and the real surroundings (placeholders outside).
+- **Floor z-fighting fixed**: the building's floor-2 slab top face overlapped the interior floor (about 1.3 m² near the east
+  side, most visibly a black triangle in the kitchen's north-east corner). The interior floor now sits 2 mm above it (`b2_head.py`).
