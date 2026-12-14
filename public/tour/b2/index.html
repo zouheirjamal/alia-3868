@@ -60,7 +60,7 @@ button:focus-visible,a:focus-visible{outline:2px solid var(--bur);outline-offset
 <div class="hint" id="hint">Drag to look around · tap an arrow to change room</div>
 <nav class="rooms" id="rooms" aria-label="Rooms"></nav>
 <div class="plan" aria-label="Floor plan"><b>You are here</b><div class="wrap"><svg id="planSvg" viewBox="0 0 415 750"></svg></div></div>
-<div class="note">Preview rendered from the 3D model on the ADIBUILD layout. Photoreal pass to follow. Heights are estimates; buildings outside are placeholders.</div>
+<div class="note">Preview rendered from the 3D model on the ADIBUILD layout. Photoreal pass to follow. Heights and the sun direction are estimates; buildings outside are placeholders.</div>
 <div id="hots"></div>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script>
@@ -73,7 +73,7 @@ const ROOMS={
           links:[{to:'dining',t:[-5.4,-1.3],p:-14},{to:'kitchen',t:CM,p:-12},{to:'master',t:CM,p:-24}]},
   dining:{name:'Dining',file:'pano_dining.jpg',x:-5.40,y:-1.30,start:140,
           links:[{to:'living',t:[-4.35,-2.75],p:-16},{to:'kitchen',t:CM,p:-12},{to:'bedroom3',t:CM,p:-24}]},
-  kitchen:{name:'Kitchen',file:'pano_kitchen.jpg',x:-1.30,y:4.20,start:55,
+  kitchen:{name:'Kitchen',file:'pano_kitchen.jpg',x:-0.20,y:4.60,start:-40,
           links:[{to:'living',t:KD,p:-12},{to:'master',t:KD,p:-21},{to:'bedroom3',t:KD,p:-30}]},
   master:{name:'Master bedroom',file:'pano_master.jpg',x:-2.60,y:11.60,start:14,
           links:[{to:'living',t:MD,p:-12},{to:'kitchen',t:MD,p:-21},{to:'bedroom3',t:MD,p:-30}]},

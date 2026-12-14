@@ -8,8 +8,8 @@ from shapely.geometry import Polygon, LineString, box, Point
 from shapely.ops import unary_union
 from shapely import constrained_delaunay_triangles
 from mathutils import Vector, Matrix
-OUT='/home/user/alia/out/'; INT=OUT+'interior/'
-plan=json.load(open('/home/user/alia/pipeline/plan.json')); f=plan['floors']['typical']
+OUT=os.path.join(ROOT,'out')+'/'; INT=OUT+'interior/'      # ROOT is set by b2_build.py
+plan=json.load(open(os.path.join(ROOT,'pipeline','plan.json'))); f=plan['floors']['typical']
 Z,H,SLAB=9.80,3.20,0.30; CEIL=Z+H-SLAB   # Block B floor 2
 SILL,HEAD,HEAD_DOOR,RAIL=0.90,2.40,2.20,1.10
 BB=box(-9.8,-12,2.2,15)                    # Block B slice of the typical floor
@@ -136,7 +136,7 @@ sh.extrude(hdr,Z+HEAD_DOOR,CEIL,'Wall',keep='nottop')
 sh.extrude(std,Z,Z+SILL,'Wall',keep='notbottom')
 sh.extrude(unary_union([std,full]),Z+HEAD,CEIL,'Wall',keep='nottop')
 free=foot.difference(walls)
-sh.extrude(free.difference(BALC),Z-0.02,Z,'Floor',keep='top')
+sh.extrude(free.difference(BALC),Z-0.02,Z+0.002,'Floor',keep='top')   # 2 mm above the building slab's top face, which overlaps near x 2.2 and z-fought (dark patches)
 sh.extrude(foot.intersection(BALC),Z-SLAB,Z,'Floor_Balcony',keep='all')
 sh.extrude(free,CEIL-0.01,CEIL,'Ceiling',keep='bottom')
 shell=sh.finish()

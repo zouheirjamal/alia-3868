@@ -3,11 +3,13 @@ Shell, windows and rail come from build_interior.py (b2_head.py, floor 2). Furni
 ADIBUILD "ALIA - Apartment areas" (27/11/2026) p.2; positions are read off that sheet and are approximate.
 usage: python b2_build.py [plan] [pano:<room>[:WxH:samples]] ...   e.g.  python b2_build.py plan pano:living:1024x512:16
 """
-import sys, math
-exec(open('/home/user/alia/pipeline/b2_head.py').read())
+import sys, math, os
+# Project root: the folder that holds pipeline/, public/ and out/. Override with ALIA_ROOT.
+ROOT = os.environ.get('ALIA_ROOT') or os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+exec(open(os.path.join(ROOT, 'pipeline', 'b2_head.py')).read())
 
-TEX = '/home/user/alia/out/interior/tex/'
-OUTR = '/home/user/alia/out/b2/'
+TEX = os.path.join(ROOT, 'out', 'interior', 'tex') + '/'
+OUTR = os.path.join(ROOT, 'out', 'b2') + '/'
 os.makedirs(OUTR, exist_ok=True)
 
 
@@ -123,7 +125,7 @@ fu.cushion(LX + 0.85, LY + 1.30, Z + 0.55, 0.55, 0.85, 0.05, 'Throw', puff=0.01,
 a = At(0.02, LY, 0); a.box(0.16, 0, 1.0, 0.04, 1.55, 0.88, 'Screen', bev=0.006, seg=1)
 a.box(0.13, 0, 0.18, 0.30, 2.0, 0.40, 'Wood', bev=0.01)                 # low walnut TV unit
 # ---------------- dining (behind the salon): marble table for 8, grey chairs ----------------
-DX, DY = -7.15, 0.15
+DX, DY = -7.15, -0.20      # 0.35 m south of the first reading, so the sideboard on the north wall keeps 0.4 m
 fu.box(DX, DY, Z + 0.72, 1.10, 2.60, 0.05, 'Stone', bev=0.012)
 for sy in (-0.85, 0.85): fu.box(DX, DY + sy, Z, 0.42, 0.14, 0.72, 'Stone', bev=0.01)
 for i, oy in enumerate((-0.96, -0.32, 0.32, 0.96)):
@@ -134,6 +136,18 @@ for dy in (-0.7, 0.0, 0.7):
     fu.cyl(DX, DY + dy, Z + 1.62, 0.13, 0.24, 'Glass_Pendant', r2=0.10)
     fu.cyl(DX, DY + dy, Z + 1.70, 0.05, 0.08, 'Light_Emit')
     lights.append((DX, DY + dy, 1.70, 35))
+# dining sideboard on the north wall (ADIBUILD sheet; north wall face y 1.88, glazing west of x -7.14)
+a = At(-6.05, 1.877 - 0.225, 0); a.box(0, 0, 0.12, 1.60, 0.44, 0.66, 'Wood', bev=0.01)
+for k in (-1, 0, 1): a.box(k * 0.53, -0.222, 0.20, 0.004, 0.006, 0.50, 'Black', bev=0.0, seg=1)
+for k in (-1, 1): a.box(k * 0.68, 0.0, 0.0, 0.04, 0.36, 0.12, 'Black', bev=0.004, seg=1)
+fu.cyl(-6.45, 1.65, Z + 0.78, 0.09, 0.32, 'Ceramic', seg=24, r2=0.05)
+fu.cyl(-5.65, 1.66, Z + 0.78, 0.16, 0.05, 'Stone', seg=32, r2=0.13)
+fu.box(-6.05, 1.858, Z + 1.20, 1.20, 0.03, 0.80, 'Art', bev=0.004, seg=1); fu.box(-6.05, 1.868, Z + 1.17, 1.26, 0.03, 0.86, 'Frame', bev=0.004, seg=1)
+# entrance console on the hall's south wall (face y -2.59), beside the front door
+a = At(-0.10, -2.587 + 0.18, 0); a.box(0, 0, 0.0, 1.00, 0.34, 0.80, 'Wood', bev=0.008, seg=1)
+fu.cyl(-0.40, -2.41, Z + 0.80, 0.11, 0.22, 'Ceramic', seg=24, r2=0.07)
+fu.box(-0.10, -2.575, Z + 1.10, 0.90, 0.02, 0.70, 'Frame', bev=0.004, seg=1)       # mirror frame
+fu.box(-0.10, -2.562, Z + 1.13, 0.84, 0.005, 0.64, 'Mirror', bev=0.0, seg=1)      # mirror
 # art on the salon side wall, sheer curtains at the ends of the front glazing
 fu.box(-8.84, -4.2, Z + 1.05, 0.03, 1.7, 1.1, 'Art', bev=0.004, seg=1)
 fu.box(-8.855, -4.2, Z + 1.02, 0.03, 1.78, 1.16, 'Frame', bev=0.004, seg=1)
@@ -159,28 +173,36 @@ fu.box(-3.50, 12.35, Z, 0.55, 2.0, 2.45, 'Wood', bev=0.006, seg=1)
 for i in range(1, 4): fu.box(-3.225, 11.35 + i * 0.5, Z + 0.10, 0.012, 0.012, 2.25, 'Black', bev=0.0, seg=1)
 fu.box(0.225, 12.0, Z + 1.45, 0.03, 1.40, 0.80, 'Art', bev=0.004, seg=1); fu.box(0.235, 12.0, Z + 1.42, 0.03, 1.46, 0.86, 'Frame', bev=0.004, seg=1)
 lounge_chair(-2.85, 13.25, -135)
-# ---------------- kitchenette: white marble, black appliances ----------------
+# ---------------- kitchen, as described in the 12 Dec review of ADIBUILD's sheet: counter with hob on the south wall,
+# appliances in tall units on the east wall, walnut tall unit on the west wall, no island. Positions are approximate.
+# Wall faces from plan.json: south y 2.85, east x 2.00, west x -2.05 (door y 3.53-4.43), north y 6.29 (window x 0.64-1.90).
+KS, KE, KW = 2.852, 2.003, -2.052
 a = At(0, 0, 0)
-a.box(-0.05, 5.93, 0.10, 3.5, 0.60, 0.78, 'Cabinet', bev=0.006, seg=1)
-a.box(-0.05, 5.92, 0.88, 3.54, 0.64, 0.04, 'Stone', bev=0.006, seg=1)
-a.box(-0.05, 6.21, 0.92, 3.5, 0.02, 0.60, 'Stone', bev=0.002, seg=1)       # marble backsplash
-a.box(-1.62, 5.93, 0.0, 0.62, 0.62, 2.25, 'Wood', bev=0.006, seg=1)          # walnut tall unit
-a.box(0.75, 5.92, 0.925, 0.60, 0.52, 0.006, 'Black', bev=0.002, seg=1)       # hob
-a.box(0.75, 5.62, 0.18, 0.60, 0.02, 0.60, 'Black', bev=0.004, seg=1)         # oven front
-a.box(0.1, 4.25, 0.10, 1.9, 0.85, 0.78, 'Cabinet', bev=0.006, seg=1)
-a.box(0.1, 4.25, 0.88, 2.0, 0.95, 0.04, 'Stone', bev=0.006, seg=1)
-for sx in (-0.45, 0.35): dining_chair(0.1 + sx, 3.55, 0, fab='Boucle')
-a.box(-0.38, 6.05, 1.55, 1.85, 0.35, 0.78, 'Cabinet', bev=0.006, seg=1)        # wall cabinets left of the window
-for i in range(1, 3): a.box(-1.30 + i * 0.617, 5.874, 1.57, 0.006, 0.004, 0.74, 'Black', bev=0.0, seg=1)
-a.box(-0.38, 5.885, 1.55, 1.85, 0.012, 0.02, 'Light_Emit', bev=0.0, seg=1)     # under-cabinet LED
-for x in (-0.5, 0.1, 0.7):                                                       # pendants over the peninsula
-    fu.cyl(x, 4.25, Z + 1.70, 0.004, CEIL - Z - 1.70, 'Metal', seg=6)
-    fu.cyl(x, 4.25, Z + 1.55, 0.11, 0.18, 'Glass_Pendant', r2=0.09); fu.cyl(x, 4.25, Z + 1.60, 0.045, 0.06, 'Light_Emit')
-    lights.append((x, 4.25, 1.58, 25))
-fu.cyl(0.45, 4.25, Z + 0.92, 0.17, 0.07, 'Ceramic', seg=32, r2=0.12)            # fruit bowl
-for k, (dx, dy) in enumerate(((0.0, 0.0), (0.07, 0.05), (-0.06, 0.06))): fu.ball(0.45 + dx, 4.25 + dy, Z + 1.0, 0.04, 'Fruit')
-fu.cyl(-1.15, 5.95, Z + 0.92, 0.07, 0.20, 'Metal', seg=24, r2=0.06)              # kettle
-a.box(-0.6, 5.98, 0.92, 0.42, 0.28, 0.02, 'Wood', bev=0.006, seg=1)             # chopping board
+x0, x1 = -1.05, KE - 0.62                                                         # clear of the door leaf (x -2.05..-1.15 at y 3.53)
+cx, ln = (x0 + x1) / 2, x1 - x0
+a.box(cx, KS + 0.30, 0.10, ln, 0.60, 0.78, 'Cabinet', bev=0.006, seg=1)          # base units
+a.box(cx, KS + 0.32, 0.88, ln, 0.64, 0.04, 'Stone', bev=0.006, seg=1)            # white marble top
+a.box(cx, KS + 0.01, 0.92, ln, 0.02, 0.60, 'Stone', bev=0.002, seg=1)            # marble backsplash
+a.box(0.55, KS + 0.32, 0.925, 0.60, 0.52, 0.006, 'Black', bev=0.002, seg=1)      # hob
+a.box(cx, KS + 0.27, 0.0, ln, 0.50, 0.10, 'Black', bev=0.002, seg=1)          # recessed plinth
+for zz in (0.36, 0.62): a.box(cx, KS + 0.605, 0.10 + zz, ln, 0.004, 0.006, 'Black', bev=0.0, seg=1)   # drawer shadow gaps
+a.box(-0.40, KS + 0.32, 0.905, 0.62, 0.42, 0.02, 'Black', bev=0.004, seg=1)      # undermount sink (black basin edge)
+fu.cyl(-0.40, KS + 0.12, Z + 0.92, 0.012, 0.30, 'Metal', seg=8)                  # tap
+a.box(cx, KS + 0.18, 1.52, ln, 0.35, 0.72, 'Cabinet', bev=0.006, seg=1)          # wall cabinets
+a.box(cx, KS + 0.355, 1.50, ln, 0.012, 0.02, 'Light_Emit', bev=0.0, seg=1)       # under-cabinet LED
+for i in range(1, 4): a.box(x0 + i * ln / 4, KS + 0.356, 1.54, 0.006, 0.004, 0.68, 'Black', bev=0.0, seg=1)
+# east wall: fridge and oven columns, white lacquer, walnut tall unit on the west wall
+for y0, w_ in ((KS, 0.75), (KS + 0.75, 0.62)):
+    a.box(KE - 0.31, y0 + w_ / 2, 0.0, 0.62, w_ - 0.01, 2.25, 'Cabinet', bev=0.006, seg=1)
+    a.box(KE - 0.30, y0 + w_ / 2, 0.0, 0.58, w_ - 0.03, 0.10, 'Black', bev=0.002, seg=1)
+a.box(KE - 0.625, KS + 0.75 + 0.31, 0.95, 0.004, 0.56, 0.48, 'Black', bev=0.002, seg=1)   # built-in oven glass
+fu.box(KE - 0.625, KS + 0.10, Z + 0.20, 0.006, 0.02, 1.80, 'Metal', bev=0.0, seg=1)       # fridge handle
+a.box(KW + 0.30, 5.40, 0.0, 0.60, 1.70, 2.25, 'Wood', bev=0.006, seg=1)          # walnut tall unit, y 4.55-6.25
+for i in range(1, 3): a.box(KW + 0.605, 4.55 + i * 0.567, 0.10, 0.004, 0.012, 2.05, 'Black', bev=0.0, seg=1)
+fu.cyl(1.05, KS + 0.30, Z + 0.92, 0.17, 0.07, 'Ceramic', seg=32, r2=0.12)        # fruit bowl
+for k, (dx, dy) in enumerate(((0.0, 0.0), (0.07, 0.05), (-0.06, 0.06))): fu.ball(1.05 + dx, KS + 0.30 + dy, Z + 1.0, 0.04, 'Fruit')
+fu.cyl(-0.85, KS + 0.25, Z + 0.92, 0.07, 0.20, 'Metal', seg=24, r2=0.06)         # kettle
+a.box(0.05, KS + 0.30, 0.92, 0.42, 0.28, 0.02, 'Wood', bev=0.006, seg=1)          # chopping board
 # bathroom vanity
 a = At(-5.4, 7.85, 0); a.box(0, 0, 0.35, 1.2, 0.48, 0.45, 'Wood', bev=0.008); a.box(0, 0, 0.80, 1.24, 0.5, 0.03, 'Stone', bev=0.006, seg=1)
 # downlights
@@ -192,6 +214,9 @@ DOORS = [((-3.025, 10.21), (-3.025, 11.12)), ((-3.35, 8.955), (-4.25, 8.955)), (
          ((-2.05, 3.525), (-1.15, 3.525)), ((-3.385, 0.78), (-3.385, 1.48)), ((-5.81, 6.47), (-5.81, 7.17)),
          ((-2.05, 8.87), (-1.35, 8.87)), ((-0.865, 1.92), (-0.865, 2.64)), ((-2.27, 4.67), (-2.27, 5.57)),
          ((0.235, 6.32), (0.235, 6.98))]
+# Entrance door: the opening is in the plan (header at x 0.75..0.96, y -2.57..-1.18) but had no leaf, so the unlit lift lobby
+# showed as a black hole from the living room. Drawn closed.
+fu.box(0.855, -1.875, Z, 1.39, 0.05, HEAD_DOOR - 0.01, 'Door', rot=math.pi / 2, bev=0.004, seg=1)
 for p, q in DOORS:
     P, Q = Point(p), Point(q)
     if P.distance(walls) > Q.distance(walls): p, q = q, p                          # hinge = the end at the wall
@@ -241,7 +266,7 @@ furn = fu.finish(); glass = gl.finish()
 # ---------------- plants: reuse the two scanned potted plants from the repo's props.glb ----------------
 def load_plants():
     before = set(bpy.data.objects)
-    bpy.ops.import_scene.gltf(filepath='/home/user/alia/public/models/interior/props.glb')
+    bpy.ops.import_scene.gltf(filepath=os.path.join(ROOT, 'public', 'models', 'interior', 'props.glb'))
     new = [o for o in bpy.data.objects if o not in before]
     keep = [(-8.35, -6.5), (-0.35, -6.5)]
     for o in new:
@@ -291,6 +316,7 @@ STY = {
     'Art':              dict(map='art', size=1.8, rough=0.7),
     'Frame':            dict(color=(0.08, 0.07, 0.06), rough=0.4),
     'Screen':           dict(color=(0.01, 0.01, 0.012), rough=0.08),
+    'Mirror':           dict(color=(0.92, 0.92, 0.90), rough=0.02, metal=1.0),
     'Glass_Pendant':    dict(color=(0.95, 0.90, 0.80), rough=0.1, trans=0.6),
     'Door':             dict(map='wood_walnut', size=1.6, rough=0.35),
     'Skirting':         dict(color=(0.95, 0.94, 0.91), rough=0.3),
@@ -363,7 +389,10 @@ mid = ramp.color_ramp.elements.new(0.04); mid.color = (0.98, 0.88, 0.74, 1)   # 
 nt.links.new(ramp.outputs['Color'], bg.inputs['Color']); bg.inputs['Strength'].default_value = 3.0
 sun = bpy.data.objects.new('Sun', bpy.data.lights.new('Sun', 'SUN')); sc.collection.objects.link(sun)
 sun.data.energy = 4.5; sun.data.angle = math.radians(1.2); sun.data.color = (1.0, 0.78, 0.55)
-dv = Vector((0.55, 1.0, -0.30)).normalized()   # golden hour, low sun from the front-left; sun.rotation_euler = dv.to_track_quat('-Z', 'Y').to_euler()   # afternoon sun from the front (front taken as south-west)
+# Golden hour: low sun from the front-left. ASSUMPTION: the drawings have no north arrow, the front is taken as south-west.
+# (This assignment used to sit inside a comment, so the sun pointed straight down and no sunlight entered the rooms.)
+dv = Vector((0.55, 1.0, -0.30)).normalized()
+sun.rotation_euler = dv.to_track_quat('-Z', 'Y').to_euler()
 for i, l in enumerate(lights):
     x, y = l[0], l[1]; zz = Z + l[2] if len(l) > 2 else CEIL - 0.12; pw = l[3] if len(l) > 3 else 25
     L = bpy.data.lights.new(f'DL{i}', 'SPOT' if len(l) == 2 else 'POINT'); L.energy = pw * (3 if len(l) == 2 else 1)
@@ -380,12 +409,56 @@ sc.render.image_settings.file_format = 'JPEG'; sc.render.image_settings.quality 
 VIEWS = {
     'living':   (-4.35, -2.75, 0.0),
     'dining':   (-5.40, -1.30, 0.0),
-    'kitchen':  (-1.30, 4.20, 0.0),
+    'kitchen':  (-0.20, 4.60, 0.0),        # moved off the door swing and 1.1 m from the counter
     'master':   (-2.60, 11.60, 0.0),
     'bedroom3': (-5.00, 5.35, 0.0),
 }
 cam = bpy.data.objects.new('Cam', bpy.data.cameras.new('Cam')); sc.collection.objects.link(cam); sc.camera = cam
-for arg in sys.argv[1:]:
+
+
+def aux_pass(path, kind):
+    """Depth or normal pass of the current camera, for AI guide inputs and for checking that the AI kept the geometry.
+    depth: 16-bit grey, value = distance along the view axis / 40 m (0 = sky). normal: world normal * 0.5 + 0.5."""
+    m = bpy.data.materials.new('Aux_' + kind); m.use_nodes = True; nt_ = m.node_tree; nt_.nodes.clear()
+    out = nt_.nodes.new('ShaderNodeOutputMaterial'); em = nt_.nodes.new('ShaderNodeEmission')
+    if kind == 'depth':
+        cd = nt_.nodes.new('ShaderNodeCameraData'); mt = nt_.nodes.new('ShaderNodeMath'); mt.operation = 'DIVIDE'; mt.inputs[1].default_value = 40.0
+        nt_.links.new(cd.outputs['View Z Depth'], mt.inputs[0]); nt_.links.new(mt.outputs[0], em.inputs['Color'])
+    else:
+        ge = nt_.nodes.new('ShaderNodeNewGeometry'); vm = nt_.nodes.new('ShaderNodeVectorMath'); vm.operation = 'MULTIPLY_ADD'
+        vm.inputs[1].default_value = (0.5, 0.5, 0.5); vm.inputs[2].default_value = (0.5, 0.5, 0.5)
+        nt_.links.new(ge.outputs['Normal'], vm.inputs[0]); nt_.links.new(vm.outputs[0], em.inputs['Color'])
+    nt_.links.new(em.outputs[0], out.inputs['Surface'])
+    vl = bpy.context.view_layer; vs = sc.view_settings; ims = sc.render.image_settings
+    old = (vs.view_transform, vs.look, vs.exposure, sc.cycles.samples, sc.cycles.use_denoising, bg.inputs['Strength'].default_value,
+           ims.file_format, ims.color_depth, glass.hide_render, sc.render.filepath)
+    vl.material_override = m; vs.view_transform = 'Raw'; vs.look = 'None'; vs.exposure = 0.0
+    sc.cycles.samples = 4; sc.cycles.use_denoising = False; bg.inputs['Strength'].default_value = 0.0; glass.hide_render = True
+    ims.file_format = 'PNG'; ims.color_depth = '16'
+    sc.render.filepath = path; bpy.ops.render.render(write_still=True)
+    vl.material_override = None
+    (vs.view_transform, vs.look, vs.exposure, sc.cycles.samples, sc.cycles.use_denoising, bg.inputs['Strength'].default_value,
+     ims.file_format, ims.color_depth, glass.hide_render, sc.render.filepath) = old
+
+
+# 'plan' deletes the ceilings, so it always runs last, whatever the argument order.
+for arg in sorted(sys.argv[1:], key=lambda a: a == 'plan'):
+    if arg.startswith('persp:'):
+        # persp:<name>:<x>,<y>:<tx>,<ty>[:<hfov deg>[:<WxH>[:<samples>]]]  - eye-level perspective guide view, verticals straight,
+        # plus depth and normal passes. Example: persp:living_a:-3.2,-2.2:-7.0,-5.8:70:1536x1024:48
+        parts = arg.split(':'); name = parts[1]
+        x, y = (float(v) for v in parts[2].split(',')); tx, ty = (float(v) for v in parts[3].split(','))
+        fov = float(parts[4]) if len(parts) > 4 else 70.0
+        W, Hh = (int(v) for v in (parts[5] if len(parts) > 5 else '1536x1024').split('x'))
+        smp = int(parts[6]) if len(parts) > 6 else 48
+        cam.data.type = 'PERSP'; cam.data.sensor_fit = 'HORIZONTAL'; cam.data.angle = math.radians(fov); cam.data.clip_start = 0.05
+        cam.location = (x, y, Z + 1.50)
+        cam.rotation_euler = (math.radians(90), 0, math.atan2(ty - y, tx - x) - math.pi / 2)   # level camera: verticals stay vertical
+        sc.render.resolution_x, sc.render.resolution_y = W, Hh; sc.cycles.samples = smp
+        sc.render.filepath = OUTR + f'guide_{name}.jpg'; bpy.ops.render.render(write_still=True)
+        aux_pass(OUTR + f'guide_{name}_depth.png', 'depth'); aux_pass(OUTR + f'guide_{name}_normal.png', 'normal')
+        print('rendered guide', name, 'wall clearance %.2f m' % Point(x, y).distance(walls))
+        continue
     if arg == 'plan':
         for nm in ('L3', 'L4', 'Roof'):
             if nm in bpy.data.collections: bpy.data.collections[nm].hide_render = True

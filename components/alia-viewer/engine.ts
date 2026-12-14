@@ -3,7 +3,7 @@ import { OrbitControls } from 'three/examples/jsm/controls/OrbitControls.js';
 import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
 import { RoomEnvironment } from 'three/examples/jsm/environments/RoomEnvironment.js';
 import { LEVELS, UNITS, type Unit, type UnitStatus } from './units';
-import { STYLES, type StyleId, type SlotStyle } from './styles';
+import { STYLES, FIXED_STYLES, type StyleId, type SlotStyle } from './styles';
 
 export interface InteriorOptions {
   /** interior.glb */
@@ -12,8 +12,18 @@ export interface InteriorOptions {
   propsUrl?: string;
   /** folder holding lm_shell.jpg, lm_furn.jpg, lightmaps.json and tex/ (with trailing slash) */
   base: string;
+  /** folder that holds tex/ (shared style textures). Default: base */
+  texBase?: string;
   /** units that show the furnished interior in walk mode */
   unitIds: string[];
+  /** height (m) the interior was built at. Default 6.6 (floor 1); the interior is moved to the unit's own level */
+  baseZ?: number;
+  /** where the visitor starts: plan x, y and heading (radians) */
+  start?: [number, number, number];
+  /** a fixed look from FIXED_STYLES (styles.ts) instead of the switchable styles */
+  fixedStyle?: string;
+  /** start points on the unit's other levels, by level code (a duplex mezzanine: { M: [x, y, heading] }) */
+  levelStarts?: Record<string, [number, number, number]>;
 }
 export type InteriorState = 'off' | 'loading' | 'on';
 
@@ -22,6 +32,8 @@ export interface EngineOptions {
   /** Optional: supply GLB bytes yourself (used for both the building and the interior). */
   loadGlb?: (url: string, onProgress: (fraction: number | null) => void) => Promise<ArrayBuffer>;
   interior?: InteriorOptions;
+  /** several furnished interiors (each for its own units) */
+  interiors?: InteriorOptions[];
   style?: StyleId;
   onInterior?: (state: InteriorState) => void;
   dark?: boolean;
@@ -185,21 +197,23 @@ export function createEngine(container: HTMLElement, o: EngineOptions): Engine {
     flyTo(c.clone().addScaledVector(dir, dist), c);
   }
 
-  // ---- furnished interior (baked lighting, switchable styles) ----
-  const INT_BASE_Z = 6.6;                 // level the interior was built at (metres)
-  const INT_START: [number, number, number] = [-4.2, -2.4, 2.41]; // plan x, y and yaw: entry side, looking at the salon
-  let interior: { root: THREE.Group; meshes: THREE.Mesh[]; solid: THREE.Mesh[] } | null = null;
-  let interiorLoading: Promise<void> | null = null;
+  // ---- furnished interiors (baked lighting, switchable styles) ----
+  type Loaded = { opt: InteriorOptions; idx: number; root: THREE.Group; meshes: THREE.Mesh[]; solid: THREE.Mesh[]; lm: Record<string, { tex: THREE.Texture; intensity: number }> };
+  const intOpts: InteriorOptions[] = [...(o.interiors ?? []), ...(o.interior ? [o.interior] : [])];
+  const DEFAULT_START: [number, number, number] = [-4.2, -2.4, 2.41]; // plan x, y and heading: entry side, looking at the salon
+  const loadedInt = new Map<InteriorOptions, Loaded>();
+  const loadingInt = new Map<InteriorOptions, Promise<Loaded>>();
+  let interior: Loaded | null = null;     // the interior on screen
   let interiorOn = false;
   let style: StyleId = o.style ?? 'luxury';
   const texCache = new Map<string, THREE.Texture>();
   const matCache = new Map<string, THREE.Material>();
   const texLoader = new THREE.TextureLoader();
-  function tex(file: string, size: number, srgb: boolean) {
-    const key = `${file}|${size}`;
+  function tex(base: string, file: string, size: number, srgb: boolean) {
+    const key = `${base}|${file}|${size}`;
     let t = texCache.get(key);
     if (!t) {
-      t = texLoader.load(o.interior!.base + 'tex/' + file + '.jpg');
+      t = texLoader.load(base + 'tex/' + file + '.jpg');
       t.wrapS = t.wrapT = THREE.RepeatWrapping;
       t.repeat.set(1 / size, 1 / size);
       t.anisotropy = Math.min(8, renderer.capabilities.getMaxAnisotropy());
@@ -208,20 +222,21 @@ export function createEngine(container: HTMLElement, o: EngineOptions): Engine {
     }
     return t;
   }
-  let lm: Record<string, { tex: THREE.Texture; intensity: number }> = {};
-  function interiorMaterial(slot: string, group: string): THREE.Material {
-    const key = `${style}|${slot}|${group}`;
+  function interiorMaterial(slot: string, group: string, L: Loaded): THREE.Material {
+    const fixed = L.opt.fixedStyle ? FIXED_STYLES[L.opt.fixedStyle] : undefined;
+    const key = `${fixed ? L.opt.fixedStyle : style}|${slot}|${group}|${L.idx}`;
     let m = matCache.get(key);
     if (m) return m;
     if (slot === 'Light_Emit') m = new THREE.MeshBasicMaterial({ color: 0xfff1dc, toneMapped: false });
-    else if (slot === 'Glass') m = new THREE.MeshStandardMaterial({ color: 0xdfeef2, roughness: 0.05, metalness: 0.1, transparent: true, opacity: 0.14, depthWrite: false });
+    else if (slot === 'Glass' || slot === 'Glass_Rail') m = new THREE.MeshStandardMaterial({ color: 0xdfeef2, roughness: 0.05, metalness: 0.1, transparent: true, opacity: slot === 'Glass' ? 0.14 : 0.22, depthWrite: false, side: THREE.DoubleSide });
     else {
-      const d: SlotStyle = STYLES[style][slot] ?? { color: '#cccccc', rough: 0.7 };
+      const d: SlotStyle = (fixed ?? STYLES[style])[slot] ?? { color: '#cccccc', rough: 0.7 };
       const sm = new THREE.MeshStandardMaterial({ color: d.color ?? '#ffffff', roughness: d.rough ?? 0.7, metalness: d.metal ?? 0 });
-      if (d.map) sm.map = tex(d.map, d.size ?? 1, true);
-      if (d.normal) { sm.normalMap = tex(d.normal, d.size ?? 1, false); sm.normalScale.set(0.6, 0.6); }
-      const L = lm[group];
-      if (L) { sm.lightMap = L.tex; sm.lightMapIntensity = L.intensity; }
+      const tb = L.opt.texBase ?? L.opt.base;
+      if (d.map) sm.map = tex(tb, d.map, d.size ?? 1, true);
+      if (d.normal) { sm.normalMap = tex(tb, d.normal, d.size ?? 1, false); sm.normalScale.set(0.6, 0.6); }
+      const lmG = L.lm[group];
+      if (lmG) { sm.lightMap = lmG.tex; sm.lightMapIntensity = lmG.intensity; }
       m = sm;
     }
     m.name = slot;
@@ -229,8 +244,7 @@ export function createEngine(container: HTMLElement, o: EngineOptions): Engine {
     return m;
   }
   function applyStyle() {
-    if (!interior) return;
-    for (const m of interior.meshes) m.material = interiorMaterial(m.userData.slot, m.userData.group);
+    for (const L of loadedInt.values()) for (const m of L.meshes) m.material = interiorMaterial(m.userData.slot, m.userData.group, L);
   }
   /** Scanned furniture/plants: own textures, lighting baked per vertex (COLOR_0 = irradiance / scale). Not style-switched, not collidable. */
   function loadProps(url: string, scale: number, root: THREE.Group) {
@@ -255,14 +269,15 @@ export function createEngine(container: HTMLElement, o: EngineOptions): Engine {
       root.add(g.scene);
     }).catch(() => { /* the interior still works without the props */ });
   }
-  function loadInterior(): Promise<void> {
-    if (interiorLoading) return interiorLoading;
-    const I = o.interior!;
+  function loadInterior(I: InteriorOptions): Promise<Loaded> {
+    const had = loadingInt.get(I);
+    if (had) return had;
     const glb: Promise<{ scene: THREE.Group }> = o.loadGlb
       ? o.loadGlb(I.url, () => {}).then((buf) => new Promise((res, rej) => new GLTFLoader().parse(buf, '', res, rej)))
       : new GLTFLoader().loadAsync(I.url);
     const meta = fetch(I.base + 'lightmaps.json').then((r) => { if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); });
-    interiorLoading = Promise.all([glb, meta]).then(async ([g, info]: [{ scene: THREE.Group }, Record<string, { file?: string; scale: number }>]) => {
+    const pr = Promise.all([glb, meta]).then(async ([g, info]: [{ scene: THREE.Group }, Record<string, { file?: string; scale: number }>]) => {
+      const lm: Loaded['lm'] = {};
       for (const [group, v] of Object.entries(info)) {
         if (!v.file) continue;
         const t = await texLoader.loadAsync(I.base + v.file);
@@ -280,11 +295,15 @@ export function createEngine(container: HTMLElement, o: EngineOptions): Engine {
       });
       g.scene.visible = false;
       scene.add(g.scene);
-      interior = { root: g.scene, meshes, solid: meshes.filter((m) => m.userData.slot !== 'Glass' && m.userData.slot !== 'Light_Emit') };
-      applyStyle();
+      const L: Loaded = { opt: I, idx: intOpts.indexOf(I), root: g.scene, meshes, lm, solid: meshes.filter((m) => m.userData.slot !== 'Glass' && m.userData.slot !== 'Light_Emit') };
+      loadedInt.set(I, L);
+      for (const m of meshes) m.material = interiorMaterial(m.userData.slot, m.userData.group, L);
       if (I.propsUrl && info.props) loadProps(I.propsUrl, info.props.scale, g.scene);
+      return L;
     });
-    return interiorLoading;
+    loadingInt.set(I, pr);
+    pr.catch(() => loadingInt.delete(I));
+    return pr;
   }
   const sky = (() => {
     const c = document.createElement('canvas'); c.width = 4; c.height = 256;
@@ -293,12 +312,11 @@ export function createEngine(container: HTMLElement, o: EngineOptions): Engine {
     x.fillStyle = g; x.fillRect(0, 0, 4, 256);
     const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.mapping = THREE.EquirectangularReflectionMapping; return t;
   })();
-  function showInterior(on: boolean, unit?: Unit) {
-    interiorOn = on && !!interior;
-    if (interior) {
-      interior.root.visible = interiorOn;
-      if (interiorOn && unit) interior.root.position.y = unit.z - INT_BASE_Z;
-    }
+  function showInterior(on: boolean, unit?: Unit, L?: Loaded) {
+    interior = on && L ? L : null;
+    interiorOn = !!interior;
+    for (const x of loadedInt.values()) x.root.visible = x === interior;
+    if (interior && unit) interior.root.position.y = unit.z - (interior.opt.baseZ ?? 6.6);
     for (const m of solid) m.userData.hiddenByInterior = interiorOn;
     scene.background = interiorOn ? sky : outdoor.bg;
     scene.fog = interiorOn ? null : outdoor.fog;
@@ -341,15 +359,21 @@ export function createEngine(container: HTMLElement, o: EngineOptions): Engine {
       enterWalk(uid, opts.level ?? keep);
       cam.fov = 62;
       const u = uid ? unitById.get(uid) : undefined;
-      if (u && o.interior?.unitIds.includes(u.id)) {
-        const place = () => { eye.set(INT_START[0], u.z + 1.6, -INT_START[1]); yaw = INT_START[2]; pitch = -0.05; };
+      const io = u ? intOpts.find((i) => i.unitIds.includes(u.id)) : undefined;
+      if (u && io) {
+        // a duplex has a start point per level; the level rail moves the visitor between them
+        const other = opts.level ? io.levelStarts?.[opts.level] : undefined;
+        const st = other ?? io.start ?? DEFAULT_START;
+        const lz = other && opts.level ? LEVELS[levelIdx(opts.level)].z : u.z;
+        const place = () => { eye.set(st[0], lz + 1.6, -st[1]); yaw = st[2]; pitch = -0.05; };
         const token = ++walkToken;
-        if (interior) { place(); showInterior(true, u); }
+        const have = loadedInt.get(io);
+        if (have) { place(); showInterior(true, u, have); }
         else {
           showInterior(false);
           o.onInterior?.('loading');
-          loadInterior().then(() => { if (!disposed && walking && token === walkToken) { place(); showInterior(true, u); } })
-            .catch(() => { interiorLoading = null; o.onInterior?.('off'); });
+          loadInterior(io).then((L) => { if (!disposed && walking && token === walkToken) { place(); showInterior(true, u, L); } })
+            .catch(() => { o.onInterior?.('off'); });
         }
       } else { walkToken++; showInterior(false); }
     } else {
@@ -489,7 +513,7 @@ export function createEngine(container: HTMLElement, o: EngineOptions): Engine {
         const m = obj as THREE.Mesh;
         if (m.isMesh) { m.geometry.dispose(); (Array.isArray(m.material) ? m.material : [m.material]).forEach((x) => x.dispose()); }
       });
-      texCache.forEach((t) => t.dispose()); Object.values(lm).forEach((l) => l.tex.dispose()); sky.dispose();
+      texCache.forEach((t) => t.dispose()); loadedInt.forEach((L) => Object.values(L.lm).forEach((l) => l.tex.dispose())); sky.dispose();
       envRT.dispose();
       pm.dispose();
       renderer.dispose();

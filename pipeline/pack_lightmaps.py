@@ -1,7 +1,9 @@
 """Float lightmaps (npy from build_interior.py) -> 8-bit sRGB JPG + lightmaps.json (scale to recover linear values)."""
 import numpy as np, json
 from PIL import Image
-INT='/home/user/alia/out/interior/'; meta={}
+import sys
+# usage: pack_lightmaps.py [folder with lm_shell.npy / lm_furn.npy]   (default: the Block B simplex)
+INT=(sys.argv[1].rstrip('/')+'/') if len(sys.argv)>1 else '/home/user/alia/out/interior/'; meta={}
 from scipy import ndimage as ndi
 def denoise(a,sig=1.6):
     """Bake output is not denoised: median (fireflies) then mask-normalised gaussian so islands do not bleed into empty texels."""

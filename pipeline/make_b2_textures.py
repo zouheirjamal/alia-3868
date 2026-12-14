@@ -3,7 +3,8 @@ Output: out/interior/tex/travertine.jpg (+ _n), boucle.jpg, cream_tile.jpg"""
 import numpy as np, os
 from PIL import Image
 N = 1024
-OUT = '/home/user/alia/out/interior/tex/'
+ROOT = os.environ.get('ALIA_ROOT') or os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+OUT = os.path.join(ROOT, 'out', 'interior', 'tex') + '/'
 os.makedirs(OUT, exist_ok=True)
 
 

@@ -1,7 +1,7 @@
 'use client';
 
 import { useEffect, useMemo, useRef, useState, type CSSProperties } from 'react';
-import type { Engine, InteriorState } from './engine';
+import type { Engine, InteriorOptions, InteriorState } from './engine';
 import { STYLE_LABELS, type StyleId } from './styles';
 import { LEVELS, UNITS, type Unit, type UnitStatus } from './units';
 import s from './AliaViewer.module.css';
@@ -15,6 +15,10 @@ export interface AliaViewerProps {
   interiorBase?: string | null;
   /** Units that open the furnished interior in walk mode. Default: Block B simplexes. */
   interiorUnitIds?: string[];
+  /** Folder with the furnished Block A duplex. Default: "duplex-a/" next to interiorBase. Pass null to disable. */
+  duplexBase?: string | null;
+  /** Advanced: the full list of furnished interiors; replaces interiorBase, interiorUnitIds and duplexBase. */
+  interiors?: InteriorOptions[];
   /** Interior style shown first. */
   defaultStyle?: StyleId;
   /** Availability per unit id ("A-1" … "C-4", "A-D", "B-D", "C-D"). Units not listed are "available". */
@@ -43,6 +47,8 @@ export default function AliaViewer({
   loadGlb,
   interiorBase = '/models/interior/',
   interiorUnitIds = DEFAULT_INTERIOR_UNITS,
+  duplexBase,
+  interiors,
   defaultStyle = 'luxury',
   statuses,
   selectedUnitId,
@@ -67,6 +73,15 @@ export default function AliaViewer({
   const [showAll, setShowAll] = useState(false);
   const [panelOpen, setPanelOpen] = useState(true);
   const [interior, setInterior] = useState<InteriorState>('off');
+  const interiorList = useMemo<InteriorOptions[]>(() => {
+    if (interiors) return interiors;
+    if (!interiorBase) return [];
+    const list: InteriorOptions[] = [{ url: interiorBase + 'interior.glb', propsUrl: interiorBase + 'props.glb', base: interiorBase, unitIds: interiorUnitIds }];
+    const db = duplexBase === undefined ? interiorBase.replace(/[^/]+\/$/, '') + 'duplex-a/' : duplexBase;
+    // Block A duplex: built at ground level; starts inside the entrance door, the level rail moves to the gallery upstairs
+    if (db) list.push({ url: db + 'interior.glb', propsUrl: db + 'props.glb', base: db, texBase: interiorBase, unitIds: ['A-D'], baseZ: 0, fixedStyle: 'adibuild', start: [-17.2, -1.9, 2.3], levelStarts: { M: [-18.15, 2.6, 2.94] } });
+    return list;
+  }, [interiors, interiorBase, interiorUnitIds, duplexBase]);
   const [styleId, setStyleId] = useState<StyleId>(defaultStyle);
   const [walkUnit, setWalkUnit] = useState<string | null>(null);
   const sel = selectedUnitId !== undefined ? selectedUnitId : inner;
@@ -90,7 +105,7 @@ export default function AliaViewer({
       eng = engine.current = createEngine(view.current, {
         modelUrl,
         loadGlb,
-        interior: interiorBase ? { url: interiorBase + 'interior.glb', propsUrl: interiorBase + 'props.glb', base: interiorBase, unitIds: interiorUnitIds } : undefined,
+        interiors: interiorList,
         style: defaultStyle,
         onInterior: setInterior,
         dark: theme === 'dark',
@@ -103,7 +118,7 @@ export default function AliaViewer({
       if (window.location.hash === '#alia-debug') (window as unknown as { __alia?: unknown }).__alia = eng; // test hook
     });
     return () => { dead = true; eng?.dispose(); engine.current = null; };
-  }, [modelUrl, loadGlb, theme, interiorBase, interiorUnitIds, defaultStyle]);
+  }, [modelUrl, loadGlb, theme, interiorList, defaultStyle]);
 
   // on phones the apartment list starts collapsed so the model is visible first
   useEffect(() => { if (root.current && root.current.clientWidth < 700) setPanelOpen(false); }, []);
@@ -134,7 +149,8 @@ export default function AliaViewer({
     setLevel(w ? (u ? u.level : level === 'Roof' || level === 'M' ? 'L1' : level) : 'Roof');
   };
   const pickStyle = (id: StyleId) => { setStyleId(id); engine.current?.setStyle(id); };
-  const furnished = (id: string) => !!interiorBase && interiorUnitIds.includes(id);
+  const furnished = (id: string) => interiorList.some((i) => i.unitIds.includes(id));
+  const fixedLook = !!interiorList.find((i) => walkUnit && i.unitIds.includes(walkUnit))?.fixedStyle;
   const pad = (k: string) => ({
     onPointerDown: () => engine.current?.key('pad' + k, true),
     onPointerUp: () => engine.current?.key('pad' + k, false),
@@ -239,9 +255,11 @@ export default function AliaViewer({
 
       {walk && interior !== 'off' && (
         <div className={s.styles} role="group" aria-label="Interior style">
-          {interior === 'loading' ? <span>Loading the furnished interior…</span> : (Object.keys(STYLE_LABELS) as StyleId[]).map((k) => (
-            <button type="button" key={k} aria-pressed={styleId === k} onClick={() => pickStyle(k)}>{STYLE_LABELS[k]}</button>
-          ))}
+          {interior === 'loading' ? <span>Loading the furnished interior…</span>
+            : fixedLook ? <span>Developer&apos;s design</span>
+            : (Object.keys(STYLE_LABELS) as StyleId[]).map((k) => (
+              <button type="button" key={k} aria-pressed={styleId === k} onClick={() => pickStyle(k)}>{STYLE_LABELS[k]}</button>
+            ))}
         </div>
       )}
       {walk && (

@@ -57,3 +57,17 @@ Walking into a Block B simplex loads `interior.glb` (about 3 MB: shell, sofas, b
 Scanned furniture and plants (`props.glb`, about 7 MB, Poly Haven CC0 models: lounge chair, armchair, coffee tables, dining chairs, TV cabinet, plants, vases, ottoman, bar stools) load right after; they keep their own textures, carry baked lighting per vertex, do not change with the style and are not collidable. The interior works without that file.
 Styles live in `styles.ts`: each style maps a material slot (Floor, Wall, Fabric_Main, Wood, Metal, Stone…) to colour, roughness and textures.
 Lighting is baked once in Blender Cycles (`pipeline/build_interior.py`, `pack_lightmaps.py`) and shared by all styles, so switching is instant.
+
+### Block A duplex
+
+Walking into unit `A-D` loads `public/models/duplex-a/`: the ground floor (double-height salon and dining, living room, kitchen,
+maid's room, guest WC, garden, backyard) and the first floor (two master bedrooms, two bedrooms). The level rail ("Ground" / "Mezz")
+moves the visitor between the floors; the stair itself is not walkable.
+
+It follows ADIBUILD's "Duplex A" deck: room uses and sizes, the U-shaped marble stair beside the dining area, the curved sofa and the
+two facing sofas, the TV feature wall, the U-shaped walnut kitchen, the panelled living room, bed positions, garden 9.50 x 6.90 m and
+backyard 7.50 x 5.00 m, and the material palette. It uses one fixed look (`fixedStyle: 'adibuild'` in `styles.ts`), so the style chips
+are replaced by "Developer's design". The furniture is built from simple shapes: it stands in for the designer pieces in the renders.
+**Still estimated:** all heights, and which lane of the stair is the lower flight.
+Built by `pipeline/build_duplex_a.py` (textures: `make_duplex_textures.py`). Disable with `duplexBase={null}`; add other interiors
+with the `interiors` prop (see `InteriorOptions` in `engine.ts`).
