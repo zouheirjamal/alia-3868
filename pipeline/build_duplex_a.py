@@ -317,7 +317,7 @@ shower(-16.45, 9.00, -14.95, 9.75); wc(-16.00, 7.52, 0); basin(-15.20, 8.00, 0.4
 shower(-17.50, 3.62, -16.20, 4.30); wc(-17.22, 4.75, -90); basin(-17.35, 5.35, 0.35, 0.50)                   # bath by the east bedroom
 wc(-16.75, 1.25, 90); basin(-16.60, 2.10, 0.45, 0.45)                                                       # WC on the landing
 # --- doors, drawn open as on the plan
-door(-19.05, 9.55, 180, 0.85)        # master 2: opens into the room
+door(-19.09, 9.55, 90, 0.85)         # master 2: opens into the room, leaf against the room's east wall (was drawn shut across the doorway)
 door(-20.07, 9.05, 180, 0.75)        # its bath
 door(-17.72, 6.92, 0, 0.85)          # master 1 lobby
 door(-17.72, 6.82, 0, 0.90)          # east bedroom (same jamb; the plan shows both leaves open against the short wall)
