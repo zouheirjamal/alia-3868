@@ -1,0 +1,194 @@
+{
+ "salon_tv": {
+  "level_z": 0.0,
+  "eye": [
+   -20.0,
+   -4.7,
+   1.5
+  ],
+  "target": [
+   -14.8,
+   -4.7,
+   1.6
+  ],
+  "hfov_deg": 70,
+  "shift_y": 0.021,
+  "deck_reference": "deck p6 left: facing sofas and the TV feature wall, glazing on the right"
+ },
+ "salon_curved": {
+  "level_z": 0.0,
+  "eye": [
+   -16.3,
+   -3.6,
+   1.5
+  ],
+  "target": [
+   -22.0,
+   -5.2,
+   1.5
+  ],
+  "hfov_deg": 72,
+  "shift_y": 0.0,
+  "deck_reference": "deck p6 right: curved sofa, red art on the relief wall, garden glass on the left"
+ },
+ "dining_stair": {
+  "level_z": 0.0,
+  "eye": [
+   -18.6,
+   -4.8,
+   1.5
+  ],
+  "target": [
+   -20.6,
+   2.0,
+   1.7
+  ],
+  "hfov_deg": 68,
+  "shift_y": 0.031,
+  "deck_reference": "deck p7 left: dining table under the stair, red art on the left"
+ },
+ "salon_glazing": {
+  "level_z": 0.0,
+  "eye": [
+   -18.4,
+   0.4,
+   1.5
+  ],
+  "target": [
+   -17.6,
+   -7.3,
+   2.0
+  ],
+  "hfov_deg": 72,
+  "shift_y": 0.067,
+  "deck_reference": "deck p7 right: double-height front glazing with sheers"
+ },
+ "living": {
+  "level_z": 0.0,
+  "eye": [
+   -19.9,
+   4.3,
+   1.5
+  ],
+  "target": [
+   -22.3,
+   7.6,
+   1.3
+  ],
+  "hfov_deg": 74,
+  "shift_y": -0.049,
+  "deck_reference": "deck p12: panelled living room, sofa and TV wall"
+ },
+ "kitchen": {
+  "level_z": 0.0,
+  "eye": [
+   -17.0,
+   4.4,
+   1.5
+  ],
+  "target": [
+   -17.0,
+   7.9,
+   1.3
+  ],
+  "hfov_deg": 74,
+  "shift_y": -0.057,
+  "deck_reference": "deck p10/p11: U-shaped walnut kitchen, window over the sink"
+ },
+ "garden_front": {
+  "level_z": 0.0,
+  "eye": [
+   -15.6,
+   -10.8,
+   1.5
+  ],
+  "target": [
+   -22.0,
+   -11.6,
+   1.2
+  ],
+  "hfov_deg": 72,
+  "shift_y": -0.048,
+  "deck_reference": "deck p9: front garden, outdoor dining, building glass on the right"
+ },
+ "backyard": {
+  "level_z": 0.0,
+  "eye": [
+   -15.4,
+   9.0,
+   1.5
+  ],
+  "target": [
+   -22.0,
+   12.6,
+   1.2
+  ],
+  "hfov_deg": 74,
+  "shift_y": -0.04,
+  "deck_reference": "deck p13/p14: backyard lounge and outdoor kitchen"
+ },
+ "master1": {
+  "level_z": 3.4,
+  "eye": [
+   -18.1,
+   12.6,
+   4.9
+  ],
+  "target": [
+   -14.8,
+   11.6,
+   4.5
+  ],
+  "hfov_deg": 86,
+  "shift_y": -0.093,
+  "deck_reference": "deck p15: master bedroom 1, mauve bed, sheers on the left"
+ },
+ "master2": {
+  "level_z": 3.4,
+  "eye": [
+   -19.2,
+   13.3,
+   4.9
+  ],
+  "target": [
+   -22.4,
+   11.9,
+   4.5
+  ],
+  "hfov_deg": 86,
+  "shift_y": -0.092,
+  "deck_reference": "deck p16: master bedroom 2, relief wall over a walnut dado"
+ },
+ "bedroom3": {
+  "level_z": 3.4,
+  "eye": [
+   -14.3,
+   6.4,
+   4.9
+  ],
+  "target": [
+   -13.6,
+   3.6,
+   4.5
+  ],
+  "hfov_deg": 86,
+  "shift_y": -0.111,
+  "deck_reference": "deck p17: bedroom 3, double bed (owner chose the render)"
+ },
+ "bedroom4": {
+  "level_z": 3.4,
+  "eye": [
+   -21.6,
+   6.45,
+   4.9
+  ],
+  "target": [
+   -20.6,
+   3.6,
+   4.5
+  ],
+  "hfov_deg": 86,
+  "shift_y": -0.107,
+  "deck_reference": "deck p18: bedroom 4, twin beds"
+ }
+}
