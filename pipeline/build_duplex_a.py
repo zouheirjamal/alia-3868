@@ -304,9 +304,12 @@ a = At(-20.93, 3.92, 0, 'stand_t'); a.box(0, 0, 0.0, 0.50, 0.42, 0.50, 'Fabric_G
 a = At(-20.85, 6.94, 0, 'wardrobe_t'); a.box(0, 0, 0, 3.30, 0.38, 2.5, 'Cabinet_Dark', bev=0.006, seg=1)
 for y0 in (3.6, 6.3):
     for i in range(5): fu.box(-22.38 + (0.03 if i % 2 else -0.03), y0 + i * 0.08, Z + 0.02, 0.07, 0.09, HEAD + 0.2, 'Curtain', bev=0.03, smooth=True, seg=3)
-# --- east bedroom (plan): twin beds, heads on the south wall, at x -14.60 and -12.98; side table between; wardrobe on the west side
-bedx(-14.60, 4.64, 180, 1.2, 'Fabric_Accent', 'Fabric_Accent', hh=0.9, hw=0.0, tag='bed_e1'); bedx(-12.98, 4.64, 180, 1.2, 'Fabric_Accent', 'Fabric_Accent', hh=0.9, hw=0.0, tag='bed_e2')
-a = At(-13.80, 3.95, 0, 'stand_e'); a.box(0, 0, 0.0, 0.45, 0.45, 0.48, 'Wood', bev=0.01)
+# --- east bedroom = the deck's "Bedroom 3": the plan draws twin beds, but the owner chose the render (14 Dec 2026): one double bed,
+#     head on the south wall, centred where the twins' side table stood (x -13.80); beige upholstered bed with a wide headboard,
+#     walnut two-drawer nightstand on each side; wardrobe on the west side unchanged
+bedx(-13.80, 4.64, 180, 1.6, 'Fabric_Main', 'Fabric_Main', cover='Fabric_Grey', hh=1.0, hw=0.3, tag='bed_e')
+for sx, tg in ((-14.88, 'ns_e1'), (-12.72, 'ns_e2')):
+    a = At(sx, 3.86, 0, tg); a.box(0, 0, 0.0, 0.45, 0.42, 0.50, 'Wood', bev=0.01)
 a = At(-15.64, 4.70, 0, 'wardrobe_e'); a.box(0, 0, 0, 0.58, 2.15, 2.5, 'Wood', bev=0.006, seg=1)
 # --- bathrooms and WC (plan): fixtures where they are drawn
 shower(-22.42, 7.70, -21.72, 9.38); wc(-21.05, 9.08, 180); basin(-20.82, 7.93, 1.45, 0.40)                 # bath of master 2

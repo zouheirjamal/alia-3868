@@ -20,7 +20,7 @@ S=[('Dining table','G',"'dining')",(-20.77,-0.89),(2.57,1.07)),('Bay sofa north'
  ('Master 1 bed','M',"tag='bed_m1'",(-15.95,11.78),(2.0,1.85)),('Master 1 wardrobe','M',"'wardrobe_m1'",(-18.55,10.52),(0.6,3.55)),
  ('Master 2 bed','M',"tag='bed_m2'",(-21.45,12.12),(2.0,1.85)),('Master 2 wardrobe','M',"'wardrobe_m2'",(-21.25,9.90),(2.5,0.6)),('Master 2 vanity','M',"'vanity_m2'",(-19.21,12.18),(0.38,1.45)),
  ('West twin bed 1','M',"tag='bed_t1'",(-21.85,4.62),(1.2,2.05)),('West twin bed 2','M',"tag='bed_t2'",(-20.00,4.62),(1.2,2.05)),('West twin wardrobe','M',"'wardrobe_t'",(-20.85,6.92),(3.3,0.4)),
- ('East twin bed 1','M',"tag='bed_e1'",(-14.60,4.62),(1.2,2.05)),('East twin bed 2','M',"tag='bed_e2'",(-12.98,4.62),(1.2,2.05)),('East wardrobe','M',"'wardrobe_e'",(-15.85,4.67),(0.6,2.15))]
+ ('East (Bedroom 3) double bed, per the render','M',"tag='bed_e'",(-13.80,4.62),(1.6,2.05)),('East wardrobe','M',"'wardrobe_e'",(-15.85,4.67),(0.6,2.15))]
 print('%-26s %-16s %-16s %8s  %-12s %-12s'%('piece','source centre','model centre','offset','source size','model size'))
 for n,lv,key,c,sz in S:
     globals()['CUR']=c; g=piece(key,lv)
