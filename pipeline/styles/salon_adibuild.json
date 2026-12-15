@@ -1,0 +1,253 @@
+{
+ "name": "salon_adibuild_render03",
+ "source": "ADIBUILD renders 01 and 03 (positions measured from render 03 with its solved camera: (-20.72, 0.43), eye 1.20 m, heading -62.82 deg, hfov 53.42 deg). Render 09 shows a different sofa group (curved white sofa, burgundy rug) in the same zone: kept as an alternative style, not used here.",
+ "clear_region": {
+  "x": [
+   -22.15,
+   -13.75
+  ],
+  "y": [
+   -6.95,
+   0.8
+  ],
+  "keep_materials": [
+   "Curtain"
+  ]
+ },
+ "pieces": [
+  {
+   "id": "bay_sofa_north",
+   "kind": "sofa",
+   "x": [
+    -16.4,
+    -14.05
+   ],
+   "y": [
+    -3.75,
+    -2.85
+   ],
+   "back": "north",
+   "seat_h": 0.42,
+   "back_h": 0.78,
+   "fabric": "Fabric_Main",
+   "chaise": {
+    "x": [
+     -16.4,
+     -15.55
+    ],
+    "y": [
+     -3.95,
+     -3.75
+    ]
+   }
+  },
+  {
+   "id": "bay_sofa_south",
+   "kind": "sofa",
+   "x": [
+    -16.35,
+    -14.05
+   ],
+   "y": [
+    -6.89,
+    -5.99
+   ],
+   "back": "south",
+   "seat_h": 0.42,
+   "back_h": 0.78,
+   "fabric": "Fabric_Main"
+  },
+  {
+   "id": "bay_coffee_walnut",
+   "kind": "box",
+   "x": [
+    -15.95,
+    -15.25
+   ],
+   "y": [
+    -5.3,
+    -4.45
+   ],
+   "z": [
+    0,
+    0.37
+   ],
+   "mat": "Wood"
+  },
+  {
+   "id": "bay_coffee_bronze",
+   "kind": "box",
+   "x": [
+    -15.25,
+    -14.85
+   ],
+   "y": [
+    -5.3,
+    -4.7
+   ],
+   "z": [
+    0,
+    0.33
+   ],
+   "mat": "Bronze"
+  },
+  {
+   "id": "bay_coffee_red_top",
+   "kind": "box",
+   "x": [
+    -15.95,
+    -15.25
+   ],
+   "y": [
+    -4.75,
+    -4.45
+   ],
+   "z": [
+    0.37,
+    0.4
+   ],
+   "mat": "Fabric_Burgundy"
+  },
+  {
+   "id": "bay_rug",
+   "kind": "box",
+   "x": [
+    -16.15,
+    -13.85
+   ],
+   "y": [
+    -6.26,
+    -3.55
+   ],
+   "z": [
+    0,
+    0.012
+   ],
+   "mat": "Rug_Pink"
+  },
+  {
+   "id": "bay_side_table",
+   "kind": "cyl",
+   "x": -16.19,
+   "y": -6.48,
+   "r": 0.2,
+   "h": 0.55,
+   "mat": "Black"
+  },
+  {
+   "id": "tv_screen",
+   "kind": "box",
+   "x": [
+    -13.42,
+    -13.38
+   ],
+   "y": [
+    -5.57,
+    -4.2
+   ],
+   "z": [
+    0.82,
+    1.7
+   ],
+   "mat": "Screen"
+  },
+  {
+   "id": "fg_rug_round",
+   "kind": "cyl",
+   "x": -19.55,
+   "y": -4.25,
+   "r": 1.8,
+   "h": 0.012,
+   "mat": "Wood",
+   "note": "brown round rug as in render 03"
+  },
+  {
+   "id": "dark_stool",
+   "kind": "cyl",
+   "x": -20.51,
+   "y": -3.57,
+   "r": 0.26,
+   "h": 0.45,
+   "mat": "Cabinet_Dark"
+  },
+  {
+   "id": "plant_glass_corner",
+   "kind": "plant",
+   "x": -20.32,
+   "y": -6.76,
+   "h": 2.4,
+   "note": "matched to render 03 plant azimuth (-86.8 deg) at 7.2 m"
+  },
+  {
+   "id": "fg_sofa_angled",
+   "kind": "sofa_rot",
+   "cx": -19.31,
+   "cy": -3.27,
+   "len": 1.95,
+   "depth": 1.0,
+   "facing_deg": -64.0,
+   "seat_h": 0.4,
+   "back_h": 0.72,
+   "fabric": "Fabric_Accent",
+   "chaise": "left",
+   "note": "back faces render 03's camera; main block back line (-19.20,-2.67)..(-20.38,-3.24); chaise on its left (east) end, front at (-18.39,-3.33)",
+   "chaise_w": 0.65,
+   "chaise_fwd": 0.5
+  },
+  {
+   "id": "sectional_west",
+   "kind": "sofa",
+   "x": [
+    -20.95,
+    -20.05
+   ],
+   "y": [
+    -5.35,
+    -3.85
+   ],
+   "back": "west",
+   "seat_h": 0.4,
+   "back_h": 0.72,
+   "fabric": "Fabric_Main",
+   "note": "across the round rug facing east; height-measured from render 03 (back top 0.72 m at row 735)"
+  },
+  {
+   "id": "gold_side_table",
+   "kind": "cyl",
+   "x": -19.68,
+   "y": -5.38,
+   "r": 0.2,
+   "h": 0.5,
+   "mat": "Bronze",
+   "note": "top row 765 -> 5.65 m"
+  }
+ ],
+ "shell_additions": [
+  {
+   "id": "garden_door",
+   "kind": "door_frame",
+   "x": [
+    -17.19,
+    -16.09
+   ],
+   "y": -7.04,
+   "h": 2.75,
+   "mat": "Frame"
+  },
+  {
+   "id": "front_sheers",
+   "kind": "sheers",
+   "x": [
+    -20.95,
+    -15.05
+   ],
+   "y": -6.92,
+   "gap_x": [
+    -17.25,
+    -16.03
+   ],
+   "gap_h": 2.8,
+   "mat": "Curtain"
+  }
+ ]
+}
