@@ -28,6 +28,13 @@ VIEWS = {
     'master1':       (ZM, (-18.1, 12.6), (-14.8, 11.6, 1.1), 86, 'deck p15: master bedroom 1, mauve bed, sheers on the left'),
     'master2':       (ZM, (-19.2, 13.3), (-22.4, 11.9, 1.1), 86, 'deck p16: master bedroom 2, relief wall over a walnut dado'),
     'bedroom3':      (ZM, (-14.3, 6.40), (-13.6, 3.6, 1.1), 86, 'deck p17: bedroom 3, double bed (owner chose the render)'),
+    'p1_left':       (ZG, (-20.4, -2.2), (-15.59, -3.58, 1.5), 78, 'salon point 1 (render 03 spot) turned left: TV wall (style ref: render 01)'),
+    'p1_center':     (ZG, (-20.4, -2.2), (-17.98, -6.57, 1.5), 78, 'salon point 1: render 03 direction, living room with the garden door'),
+    'p1_right':      (ZG, (-20.4, -2.2), (-22.98, -6.49, 1.5), 78, 'salon point 1 turned right: curved sofa and red art wall (style ref: render 09)'),
+    'r03cal':        (ZG, (-20.4, -2.2), (-18.114, -6.647, 1.5), 53.4, 'calibration: render 03 lens measured from its vanishing points'),
+    'st_L1':         (ZG, (-20.4, -2.2), (-16.104, -4.760, 1.5), 72, 'salon pano fill step L1 (32 deg left of render 03)'),
+    'st_R1':         (ZG, (-20.4, -2.2), (-21.079, -7.154, 1.5), 72, 'salon pano fill step R1 (35 deg right of render 03)'),
+    'st_L2':         (ZG, (-20.4, -2.2), (-15.4005, -2.2698, 1.5), 72, 'salon pano fill step L2 (62 deg left of render 03)'),
     'bedroom4':      (ZM, (-21.6, 6.45), (-20.6, 3.6, 1.1), 86, 'deck p18: bedroom 4, twin beds'),
 }
 
