@@ -1,6 +1,6 @@
 # Alïa 3868 · City to Home reveal film
 
-Remotion project (1920×1080, 60 fps, 72 s, original score from `python3 score.py`). Beats and brand sources: `STORYBOARD.md`.
+Remotion project (1920×1080, 60 fps, 81.6 s, original score from `python3 score.py`). Beats and brand sources: `STORYBOARD.md`.
 
     npm install
     npx remotion studio src/index.ts

@@ -10,16 +10,22 @@ from scipy.io import wavfile
 SR = 48000
 BEAT = 0.6
 BAR = 4 * BEAT
-BARS = 30
+BARS = 34
 N = int(BARS * BAR * SR)
 rng = np.random.default_rng(3868)
 
 # Film grid, in frames at 60 fps (mirrors src/Reveal.tsx)
-SCENES = [432, 576, 864, 1152, 1584, 1872, 2448, 2736, 3024, 3312, 3600, 3888]
-ROOM_CUTS = [2520, 2592, 3744]
-LOOK_WIPES = [2016, 2160, 2304]
-TOWER_WIPES = [1296, 1440]
-CLICKS = [792, 1116, 1284, 1428, 1556, 2004, 2148, 2292, 2952, 3732]
+SCENES = [432, 576, 864, 1440, 1656, 1872, 2088, 2448, 2736, 3024, 3312, 3600, 3816]
+ROOM_CUTS = [3708]
+LOOK_WIPES = [1008, 1152, 1296]
+TOWER_WIPES = [2184, 2316]
+CLICKS = [996, 1140, 1284, 2172, 2304, 2664, 2952, 3696]
+OUTRO = 4032
+CARD_HITS = [OUTRO, OUTRO + 72, OUTRO + 144, OUTRO + 216]
+BURSTS = [h + 47 for h in CARD_HITS]
+WORDMARK = OUTRO + 288
+BY = OUTRO + 432
+LOGO = OUTRO + 504
 fr = lambda f: f / 60.0
 
 
@@ -77,10 +83,11 @@ CH = {
     'Dsus': dict(bass=38, pad=[50, 57, 62, 64], arp=[62, 64, 69, 74, 76, 81, 86]),
 }
 cycle = ['Bb', 'F', 'C', 'Dm']
-chord_of = ['Dsus', 'Dsus', 'Dsus'] + [cycle[(b - 3) % 4] for b in range(3, 27)] + ['Bb', 'F', 'F']
+chord_of = ['Dsus', 'Dsus', 'Dsus'] + [cycle[(b - 3) % 4] for b in range(3, 28)] + ['Bb', 'C', 'Dm', 'C', 'F', 'F']
 
-# energy per bar: 0 air, 1 title, 2 groove, 3 breakdown, 4 full, 5 lift, 6 payoff
-ENERGY = [0, 0, 0, 1, 2, 2, 2, 2, 2, 2, 2, 3, 3, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 5, 5, 5, 5, 6, 6, 6]
+# energy per bar: 0 air, 1 title, 2 groove, 3 breakdown, 4 full, 5 lift, 6 outro, 7 silence before the logo
+ENERGY = [0, 0, 0, 1, 2, 2, 4, 4, 4, 4, 4, 4, 4, 4, 3, 2, 2, 2, 2, 4, 4, 4, 4, 5, 5, 5, 5, 5, 6, 6, 6, 7, 6, 6]
+assert len(ENERGY) == BARS and len(chord_of) == BARS
 
 pad, bass, pluck, drums, fx, send = bus(), bus(), bus(), bus(), bus(), bus()
 kick_times = []
@@ -99,11 +106,11 @@ def pad_note(f, d, bright):
 
 for b in range(BARS):
     c, e, t0 = CH[chord_of[b]], ENERGY[b], b * BAR
-    bright = {0: 3, 1: 7, 2: 6, 3: 5, 4: 8, 5: 10, 6: 8}[e]
+    bright = {0: 3, 1: 7, 2: 6, 3: 5, 4: 8, 5: 10, 6: 8, 7: 4}[e]
     dur = BAR + 0.9 if b < BARS - 1 else BAR
-    if b == 28:
+    if b == BARS - 2:
         dur = 2 * BAR
-    if b == 29:
+    if b == BARS - 1:
         continue
     for m in c['pad']:
         put(pad, t0 - 0.12, pad_note(midi(m), dur, bright), 0.5, 0.5)
@@ -114,7 +121,7 @@ for b in range(BARS):
         f = midi(c['bass'] + (12 if c['bass'] < 36 else 0))
         steps = 8 if e in (2, 4, 5) else 1
         for s in range(steps):
-            d = BEAT / 2 * 0.92 if steps == 8 else BAR * (2 if b == 28 else 1)
+            d = BEAT / 2 * 0.92 if steps == 8 else BAR * (2 if b == BARS - 2 else 1)
             t = tt(d)
             sig = (np.sin(2 * np.pi * f * t) + 0.35 * np.sin(4 * np.pi * f * t) + 0.12 * np.sin(6 * np.pi * f * t))
             env = np.exp(-t / (0.22 if steps == 8 else 1.6)) * adsr(len(t), 0.006, 0.04)
@@ -126,14 +133,16 @@ for b in range(BARS):
         steps = [(0, 3), (6, 5), (10, 4)] if b > 0 else [(8, 4)]
     elif e == 3:
         steps = [(s, pat[s]) for s in range(0, 16, 2)]
+    elif e == 7:
+        steps = []
     elif e == 6:
-        steps = [(s, pat[s]) for s in range(0, 16, 4)] if b < 29 else []
+        steps = [(s, pat[s]) for s in range(0, 16, 4)] if b >= BARS - 2 else []
     else:
         steps = [(s, pat[s]) for s in range(16)]
     for s, i in steps:
         f = midi(c['arp'][i] + (12 if e == 0 else 0))
         t = tt(0.9)
-        br = {0: 0.25, 1: 0.6, 2: 0.5, 3: 0.3, 4: 0.75, 5: 1.0, 6: 0.5}[e]
+        br = {0: 0.25, 1: 0.6, 2: 0.5, 3: 0.3, 4: 0.75, 5: 1.0, 6: 0.5, 7: 0.3}[e]
         sig = sum(a * np.sin(2 * np.pi * f * k * t) for k, a in ((1, 1), (2, 0.5 * br), (3, 0.33 * br), (4, 0.2 * br), (6, 0.1 * br)))
         sig = sig * np.exp(-t / (0.16 if e not in (0, 6) else 0.4)) * adsr(len(t), 0.003, 0.05)
         acc = 1.0 if s % 4 == 0 else (0.7 if s % 2 == 0 else 0.5)
@@ -147,7 +156,7 @@ for b in range(BARS):
 
     # drums
     if e in (2, 4, 5):
-        drop = b == 26
+        drop = b == 27
         for beat in range(4):
             tb = t0 + beat * BEAT
             if drop and beat >= 2:
@@ -260,14 +269,25 @@ for f, g in ((150, 0.2), (290, 0.2)):
     whoosh(fr(f), direction=1, gain=g, rise=0.6, fall=0.5, lo=200, hi=3000)
 riser(fr(432))
 impact(fr(432))
-riser(fr(1872), d=4.8, gain=0.3)
-impact(fr(1872), gain=0.6)
-riser(fr(3888), d=2.4, gain=0.36)
-impact(fr(3888), gain=1.0)
-bell(fr(3888), 77, 0.22)
-bell(fr(3888) + BEAT * 2, 84, 0.14)
-bell(fr(3888) + BAR, 81, 0.16)
-bell(fr(3888) + BAR + BEAT * 2, 89, 0.1)
+riser(fr(864), d=2.4, gain=0.3)
+impact(fr(864), gain=0.6)
+riser(fr(OUTRO), d=2.4, gain=0.36)
+# trailer outro: a hit under every card, a rush of air under every burst of picture
+for i, h in enumerate(CARD_HITS):
+    impact(fr(h), gain=0.8 if i == 0 else 0.62)
+    bell(fr(h), [65, 67, 69, 72][i], 0.12)
+for b_ in BURSTS:
+    whoosh(fr(b_) + 0.05, direction=1, gain=0.34, rise=0.1, fall=0.3, lo=700, hi=9000)
+impact(fr(WORDMARK), gain=0.95)
+bell(fr(WORDMARK), 74, 0.16)
+riser(fr(LOGO), d=1.2, gain=0.3)
+tick(fr(BY))
+impact(fr(LOGO), gain=1.0)
+for m_, g_, o_ in ((77, 0.22, 0), (84, 0.14, BEAT * 2), (81, 0.16, BAR), (89, 0.1, BAR + BEAT * 2)):
+    bell(fr(LOGO) + o_, m_, g_)
+# the last chord lands with the logo, half a bar before the grid would bring it
+for m_ in CH['F']['pad'] + [CH['F']['bass'] + 12, CH['F']['bass']]:
+    put(pad, fr(LOGO) - 0.05, pad_note(midi(m_), BAR * 0.5 + 0.9, 8), 0.5, 0.5)
 
 # ---------------------------------------------------------------- mix
 # ping-pong delay on the arpeggio (dotted eighth)
@@ -309,7 +329,7 @@ mix = pad * 0.5 + bass * 0.55 + pluck_all * 0.9 + drums * 0.8 + fx * 0.9 + rev *
 mix = filt(mix, 'highpass', 28)
 mix = np.tanh(mix * 0.55) / 0.55
 fade = np.ones(N, np.float32)
-fo = int(2.2 * SR)
+fo = int(2.6 * SR)
 fade[-fo:] = np.linspace(1, 0, fo) ** 1.6
 fade[:int(0.3 * SR)] = np.linspace(0, 1, int(0.3 * SR))
 mix *= fade[:, None]

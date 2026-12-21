@@ -7,7 +7,7 @@ export const TAIL = 22; // frames a shot lingers under the next one while it lea
 const OUT_EXPO = Easing.bezier(0.16, 1, 0.3, 1);
 const IN_QUART = Easing.bezier(0.6, 0, 0.85, 0.2);
 
-export type Enter = 'zoom' | 'left' | 'right' | 'up' | 'fade';
+export type Enter = 'zoom' | 'left' | 'right' | 'up' | 'fade' | 'cut';
 
 /** One full-frame shot. It arrives on `enter`, and leaves under whatever `leave` the next shot needs. */
 export const Shot: React.FC<{
@@ -38,7 +38,7 @@ export const Shot: React.FC<{
     sc = 1.45 - 0.45 * p;
     op = tween(f, 0, 10);
     blur = v * 140;
-  } else {
+  } else if (enter === 'fade') {
     op = tween(f, 0, 30);
   }
   let origin = '50% 50%';

@@ -72,3 +72,25 @@ replaced by full-frame shots, a moving camera, an on-screen cursor and single li
 | reach | 3312–3600 | Arabic and phone |
 | model | 3600–3888 | Unit selector and walk view |
 | payoff | 3888–4320 | Evening facade, wordmark, tagline |
+
+## Version 3 (current cut)
+
+81.6 s, 4 896 frames. Product screens are shown whole (camera within about 2–3% of full frame), the room tour
+leads, the 3D city sits near the end, and the outro is a trailer-style run of cards into the Spaces by Advantage
+logo (`public/img/spaces-by-advantage.png`, as supplied). Version 2 is kept as `src/Reveal.v2.tsx.bak`.
+
+| Shot | Frames | What happens |
+|---|---|---|
+| open | 0–432 | Three lines over the dimmed salon |
+| title | 432–576 | "City to Home" on the first impact |
+| inside | 576–864 | The tour's fly-in clip |
+| looks | 864–1440 | Four designs, one per bar |
+| walk1–3 | 1440–2088 | Salon to garden, salon to kitchen, kitchen to living room (tour clips) |
+| tower | 2088–2448 | Select Duplex A, switch to evening |
+| buyer | 2448–2736 | Cursor picks Australia |
+| offer | 2736–3024 | Payment plan, send on WhatsApp |
+| sales | 3024–3312 | Sales dashboard (sample data) |
+| city | 3312–3600 | 3D city |
+| model | 3600–3816 | Unit selector and walk view |
+| reach | 3816–4032 | Arabic and phone |
+| outro | 4032–4896 | EVERY HOME, EVERY ROOM, EVERY DESIGN, ONE LINK, wordmark, logo |
