@@ -50,3 +50,25 @@ real screens or with a "Sample" tag, and the last frame carries "Artist's impres
 - Blur and stretch follow speed and resolve to zero at rest.
 - Nothing stops: resting elements hover on `sin(frame / 25) * 4 px`.
 - Three planes: airflow 0.3×, product 1.0×, pills 1.35×.
+
+## Version 2 (current cut)
+
+72 s, 4 320 frames, with an original score (`score.py`, 100 BPM, one bar = 144 frames). The slide layout above was
+replaced by full-frame shots, a moving camera, an on-screen cursor and single lines of type. Shot list and timing:
+`CUTS` in `src/Reveal.tsx`; the score's cue list mirrors it. Version 1 is kept as `src/Reveal.v1.tsx.bak`.
+
+| Shot | Frames | What happens |
+|---|---|---|
+| open | 0–432 | Three lines over the dark facade |
+| title | 432–576 | "City to Home" on the first impact |
+| buyer | 576–864 | Cursor picks Australia |
+| city | 864–1152 | 3D city; cursor presses "Choose a home" |
+| tower | 1152–1584 | Select Duplex A, switch to evening, press "Step inside" |
+| inside | 1584–1872 | The tour's fly-in clip |
+| looks | 1872–2448 | Four designs, one per bar |
+| garden, kitchen, living | 2448–2736 | Room to room |
+| offer | 2736–3024 | Payment plan, send on WhatsApp |
+| sales | 3024–3312 | Sales dashboard (sample data) |
+| reach | 3312–3600 | Arabic and phone |
+| model | 3600–3888 | Unit selector and walk view |
+| payoff | 3888–4320 | Evening facade, wordmark, tagline |

@@ -1,0 +1,114 @@
+{
+ "land_AU": [
+  60,
+  944,
+  282,
+  90,
+  "Australia⁦11:55 AM⁩"
+ ],
+ "land_AE": [
+  364,
+  944,
+  282,
+  90,
+  "Emirates⁦4:55 AM⁩"
+ ],
+ "land_SA": [
+  667,
+  944,
+  282,
+  90,
+  "Saudi Arabia⁦3:55 AM⁩"
+ ],
+ "land_CA": [
+  971,
+  944,
+  282,
+  90,
+  "Canada⁦7:55 PM⁩"
+ ],
+ "land_DE": [
+  1275,
+  944,
+  282,
+  90,
+  "Germany⁦1:55 AM⁩"
+ ],
+ "land_LB": [
+  1578,
+  944,
+  282,
+  90,
+  "Lebanon⁦2:55 AM⁩"
+ ],
+ "uenter": [
+  1296,
+  970,
+  149,
+  58,
+  "Step inside"
+ ],
+ "unit": [
+  457,
+  941,
+  1006,
+  117,
+  "Duplex AAvailable, two levelsArea255 m²B"
+ ],
+ "sky": [
+  1592,
+  18,
+  117,
+  44,
+  "Evening"
+ ],
+ "look_0": [
+  32,
+  992,
+  92,
+  55,
+  "OriginalIncluded"
+ ],
+ "look_1": [
+  128,
+  992,
+  118,
+  55,
+  "Dark luxury⁦+$52,000⁩"
+ ],
+ "look_2": [
+  249,
+  992,
+  147,
+  55,
+  "Modern classic⁦+$48,000⁩"
+ ],
+ "look_3": [
+  400,
+  992,
+  108,
+  55,
+  "Levantine⁦+$45,000⁩"
+ ],
+ "deal": [
+  1589,
+  955,
+  307,
+  101,
+  "Duplex A, Original⁦$800,000⁩About ⁦AUD 1"
+ ],
+ "dopen": [
+  1774,
+  980,
+  110,
+  52,
+  "My offer"
+ ],
+ "offer": [
+  1460,
+  0,
+  460,
+  1080,
+  "Your offerDuplex A⁦$800,000⁩OriginalIncl"
+ ]
+}

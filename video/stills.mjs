@@ -7,7 +7,7 @@ const frames = process.argv.slice(2).map(Number);
 fs.rmSync('out/stills', {recursive: true, force: true});
 fs.mkdirSync('out/stills', {recursive: true});
 const serveUrl = await bundle({entryPoint: 'src/index.ts'});
-const exe = '/opt/pw-browsers/chromium';
+const exe = '/opt/pw-browsers/chromium_headless_shell-1243/chrome-headless-shell-linux64/chrome-headless-shell';
 const browser = await openBrowser('chrome', {browserExecutable: exe});
 const composition = await selectComposition({serveUrl, id: 'Reveal', puppeteerInstance: browser});
 for (const f of frames) {

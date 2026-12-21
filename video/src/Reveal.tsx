@@ -1,245 +1,205 @@
 import React from 'react';
-import {
-  AbsoluteFill,
-  Easing,
-  Img,
-  OffthreadVideo,
-  Sequence,
-  spring,
-  staticFile,
-  useCurrentFrame,
-  useVideoConfig,
-} from 'remotion';
-import {
-  Airflow,
-  Caption,
-  Finish,
-  Flight,
-  Glass,
-  LIGHT,
-  Phone,
-  Pill,
-  PillRow,
-  Screen,
-  T,
-  tween,
-  Wordmark,
-} from './lib';
+import {AbsoluteFill, Audio, Easing, OffthreadVideo, Sequence, spring, staticFile, useCurrentFrame, useVideoConfig} from 'remotion';
+import {Airflow, Finish, Flight, Glass, Phone, Screen, T, tween, Wordmark} from './lib';
+import {Cam, Cursor, Enter, Full, Reveal2, Say, Scrim, Shot, Streaks, TAIL} from './cine';
 
-// Beat sheet: [start, duration] in frames at 60 fps. See STORYBOARD.md.
-export const BEATS = {
-  hook: [0, 210],
-  friction: [210, 240],
-  buyer: [450, 300],
-  city: [750, 300],
-  building: [1050, 360],
-  inside: [1410, 270],
-  looks: [1680, 420],
-  rooms: [2100, 300],
-  offer: [2400, 360],
-  sales: [2760, 300],
-  reach: [3060, 300],
-  model: [3360, 300],
-  payoff: [3660, 300],
+// The grid: 100 BPM, one bar = 144 frames at 60 fps. Every cut, click and wipe sits on it (see score.py).
+const BAR = 144;
+const CUTS = {
+  open: [0, 3 * BAR],
+  title: [432, BAR],
+  buyer: [576, 2 * BAR],
+  city: [864, 2 * BAR],
+  tower: [1152, 3 * BAR],
+  inside: [1584, 2 * BAR],
+  looks: [1872, 4 * BAR],
+  garden: [2448, 72],
+  kitchen: [2520, 72],
+  living: [2592, BAR],
+  offer: [2736, 2 * BAR],
+  sales: [3024, 2 * BAR],
+  reach: [3312, 2 * BAR],
+  model: [3600, 2 * BAR],
+  payoff: [3888, 3 * BAR],
 } as const;
-export const TOTAL = 3960;
+export const TOTAL = 4320;
+const S = 'shots2/';
+const S1 = 'shots/';
 
-const S = 'shots/';
-const CARD_W = 1100;
-
-const Line: React.FC<{children: React.ReactNode; size?: number; italic?: boolean}> = ({children, size = 64, italic}) => (
-  <div
-    style={{
-      fontFamily: T.serif,
-      fontWeight: 500,
-      fontSize: size,
-      color: T.cream,
-      fontStyle: italic ? 'italic' : 'normal',
-      whiteSpace: 'nowrap',
-      textAlign: 'center',
-    }}
-  >
-    {children}
-  </div>
-);
-
-const Center: React.FC<{y: number; children: React.ReactNode}> = ({y, children}) => (
-  <div style={{position: 'absolute', left: 0, right: 0, top: y, display: 'flex', justifyContent: 'center'}}>
-    {children}
-  </div>
-);
-
-const Hook: React.FC = () => {
-  const out = 182;
-  return (
-    <AbsoluteFill>
-      <Center y={300}>
-        <Flight delay={8} from={{x: -260, y: 120}} out={out} style={{position: 'relative'}}>
-          <Wordmark size={132} />
-        </Flight>
-      </Center>
-      <Center y={590}>
-        <Flight light delay={64} from={{x: 220, y: 70}} out={out + 3} phase={30} style={{position: 'relative'}}>
-          <Line size={58}>A home in Tripoli.</Line>
-        </Flight>
-      </Center>
-      <Center y={672}>
-        <Flight light delay={96} from={{x: -220, y: 70}} out={out + 6} phase={70} style={{position: 'relative'}}>
-          <Line size={58} italic>
-            A buyer in Sydney.
-          </Line>
-        </Flight>
-      </Center>
-    </AbsoluteFill>
-  );
-};
-
-const Friction: React.FC = () => {
-  const pills = [
-    {t: 'A PDF brochure', x: 250, y: 300},
-    {t: 'Static renders', x: 1120, y: 250},
-    {t: 'Prices in the wrong currency', x: 420, y: 560},
-    {t: 'A nine-hour time difference', x: 980, y: 730},
-  ];
-  return (
-    <AbsoluteFill>
-      <Center y={120}>
-        <Flight light delay={4} from={{x: 0, y: 50}} out={112} style={{position: 'relative'}}>
-          <div
-            style={{
-              fontFamily: T.sans,
-              fontWeight: 700,
-              fontSize: 22,
-              letterSpacing: 5,
-              textTransform: 'uppercase',
-              color: T.rose,
-            }}
-          >
-            What stands between them
-          </div>
-        </Flight>
-      </Center>
-      {pills.map((p, i) => (
-        <Flight
-          key={p.t}
-          light
-          plane={1.35}
-          delay={12 + i * 5}
-          from={{x: -420, y: 120 - i * 50}}
-          out={116 + i * 4}
-          exit={{x: 2100, y: -260 + i * 110}}
-          phase={i * 41}
-          style={{left: p.x, top: p.y}}
-        >
-          <Pill size={38} phase={i * 80}>
-            {p.t}
-          </Pill>
-        </Flight>
-      ))}
-      <Center y={390}>
-        <Flight delay={146} from={{x: -320, y: 110}} out={212} style={{position: 'relative'}}>
-          <Line size={150}>City to Home</Line>
-        </Flight>
-      </Center>
-      <Center y={600}>
-        <Flight light delay={156} from={{x: 240, y: 70}} out={215} phase={50} style={{position: 'relative'}}>
-          <div style={{fontFamily: T.sans, fontSize: 32, color: 'rgba(247,242,234,.78)', letterSpacing: 0.4}}>
-            The whole sale, in one link.
-          </div>
-        </Flight>
-      </Center>
-    </AbsoluteFill>
-  );
-};
-
-/** Product beat: a screen card on one side, caption and pills on the other. */
-const Product: React.FC<{
-  dur: number;
-  side: 1 | -1; // 1: card on the right
-  n: string;
-  label: string;
-  head: React.ReactNode;
-  sub?: string;
-  pills?: {t: string; tag?: string; solid?: boolean}[];
-  children: React.ReactNode;
-}> = ({dur, side, n, label, head, sub, pills, children}) => {
-  const out = dur - 28;
-  const cardX = side === 1 ? 1920 - 96 - CARD_W - 20 : 96;
-  const textX = side === 1 ? 104 : 96 + CARD_W + 20 + 64;
-  return (
-    <AbsoluteFill>
-      <Flight delay={0} from={{x: 620 * side, y: 190}} out={out} exit={{x: -900 * side, y: -160}} style={{left: cardX, top: 226}}>
-        {children}
-      </Flight>
-      <Caption n={n} label={label} head={head} sub={sub} x={textX} y={236} w={560} out={out - 4} side={side} />
-      {pills ? <PillRow items={pills} x={textX} y={712} w={590} delay={34} out={out - 6} side={side} /> : null}
-    </AbsoluteFill>
-  );
-};
-
-const Buyer: React.FC<{dur: number}> = ({dur}) => (
-  <Product
-    dur={dur}
-    side={1}
-    n="01"
-    label="The buyer"
-    head="It starts with where they live."
-    sub="Prices in their currency. Calls in their time zone."
-    pills={['Australia', 'Emirates', 'Saudi Arabia', 'Canada', 'Germany', 'Lebanon'].map((t) => ({t}))}
-  >
-    <Screen src={S + 'start.jpg'} w={CARD_W} dur={dur} />
-  </Product>
-);
-
-const City: React.FC<{dur: number}> = ({dur}) => (
-  <Product
-    dur={dur}
-    side={-1}
-    n="02"
-    label="The city"
-    head="Tripoli, in 3D."
-    sub="The building, the places around it and the street it stands on."
-    pills={[{t: 'Building'}, {t: 'Places'}, {t: 'Street'}, {t: 'City'}]}
-  >
-    <Screen src={S + 'city.jpg'} w={CARD_W} dur={dur} phase={60} />
-  </Product>
-);
-
-/** Images stacked in one card, each revealed by a wipe with a bright edge. */
-const Wipes: React.FC<{srcs: string[]; at: number[]}> = ({srcs, at}) => {
-  const frame = useCurrentFrame();
+const Open: React.FC = () => {
+  const f = useCurrentFrame();
   return (
     <>
-      {srcs.map((s, i) => {
-        const p = i === 0 ? 1 : tween(frame, at[i], at[i] + 34, 0, 1, Easing.bezier(0.65, 0, 0.2, 1));
-        if (p <= 0) return null;
+      <Airflow />
+      <AbsoluteFill style={{opacity: tween(f, 60, 400) * 0.34}}>
+        <Cam keys={[{f: 0, s: 1.3, x: 960, y: 620}]} push={[432, 0.12]}>
+          <Full src="img/alia-evening-3840.webp" style={{filter: 'saturate(.7)'}} />
+        </Cam>
+      </AbsoluteFill>
+      <AbsoluteFill style={{background: 'radial-gradient(ellipse at 50% 50%, rgba(20,14,16,.2), rgba(20,14,16,.92) 75%)'}} />
+      <Say at={30} out={140} y={486} size={76} align="center">
+        A home in Tripoli.
+      </Say>
+      <Say at={162} out={272} y={486} size={76} align="center" italic>
+        A buyer in Sydney.
+      </Say>
+      <Say at={296} out={404} y={486} size={76} align="center">
+        Nine hours apart.
+      </Say>
+    </>
+  );
+};
+
+const Title: React.FC = () => {
+  const f = useCurrentFrame();
+  const {fps} = useVideoConfig();
+  const k = spring({frame: f, fps, config: {mass: 1.2, damping: 18, stiffness: 140}});
+  const flash = 1 - tween(f, 0, 26);
+  return (
+    <>
+      <Airflow />
+      <AbsoluteFill style={{background: `radial-gradient(ellipse at 50% 50%, rgba(247,242,234,${0.34 * flash}), transparent 60%)`}} />
+      <AbsoluteFill style={{alignItems: 'center', justifyContent: 'center'}}>
+        <div
+          style={{
+            fontFamily: T.serif,
+            fontWeight: 500,
+            fontSize: 190,
+            color: T.cream,
+            whiteSpace: 'nowrap',
+            letterSpacing: (1 - k) * 26,
+            transform: `scale(${1.28 - 0.28 * k + 0.012 * Math.sin(f / 25)})`,
+            filter: k < 0.97 ? `blur(${(1 - k) * 18}px)` : undefined,
+            opacity: tween(f, 0, 8),
+            textShadow: '0 0 90px rgba(201,145,157,.35)',
+          }}
+        >
+          City to Home
+        </div>
+      </AbsoluteFill>
+    </>
+  );
+};
+
+const Buyer: React.FC = () => (
+  <>
+    <Cam
+      keys={[
+        {f: 0, s: 1.05, x: 960, y: 540},
+        {f: 96, s: 1.55, x: 620, y: 800},
+      ]}
+    >
+      <Full src={S + 'start.jpg'} />
+      <Cursor start={[1240, 560]} from={70} path={[{f: 216, x: 200, y: 989, click: true}]} />
+    </Cam>
+  </>
+);
+
+const City: React.FC = () => (
+  <>
+    <Cam
+      keys={[
+        {f: 0, s: 1.08, x: 900, y: 520},
+        {f: 150, s: 1.22, x: 1010, y: 640},
+      ]}
+      push={[288, 0.05]}
+    >
+      <Full src={S1 + 'city.jpg'} />
+      <Cursor start={[420, 380]} from={120} path={[{f: 252, x: 1145, y: 1031, click: true}]} />
+    </Cam>
+    <Scrim side="top" k={0.8} />
+    <Say at={34} out={206} x={110} y={132} size={70}>
+      Tripoli, in three dimensions.
+    </Say>
+  </>
+);
+
+const Tower: React.FC = () => (
+  <>
+    <Cam
+      keys={[
+        {f: 0, s: 1.04, x: 960, y: 540},
+        {f: 150, s: 1.5, x: 960, y: 860},
+        {f: 236, s: 1.04, x: 960, y: 540},
+        {f: 356, s: 1.5, x: 1180, y: 850},
+      ]}
+    >
+      <Full src={S + 'tower_b3.jpg'} />
+      <Reveal2 src={S + 'tower_ad.jpg'} at={144} len={12} />
+      <Reveal2 src={S + 'tower_evening_ad.jpg'} at={288} wipe len={44} />
+      <Cursor
+        start={[1380, 420]}
+        from={40}
+        path={[
+          {f: 132, x: 560, y: 770, click: true},
+          {f: 276, x: 1650, y: 40, click: true},
+          {f: 404, x: 1370, y: 999, click: true},
+        ]}
+      />
+    </Cam>
+  </>
+);
+
+const Inside: React.FC<{dur: number}> = ({dur}) => (
+  <>
+    <OffthreadVideo
+      muted
+      playbackRate={240 / (dur + TAIL + 4)}
+      src={staticFile('clip/street-to-salon.mp4')}
+      style={{position: 'absolute', width: 1920, height: 1080, objectFit: 'cover'}}
+    />
+    <Scrim side="bottom" k={0.6} />
+    <Say at={40} out={dur - 50} x={110} y={850} size={120}>
+      Step inside.
+    </Say>
+  </>
+);
+
+const LOOKS = [
+  {n: 'Original', d: 'Included in the price', s: 'salon_original.jpg', x: 78, w: 92},
+  {n: 'Dark luxury', d: '+ $52,000', s: 'salon_luxury.jpg', x: 187, w: 118},
+  {n: 'Modern classic', d: '+ $48,000', s: 'salon_classic.jpg', x: 322, w: 147},
+  {n: 'Levantine', d: '+ $45,000', s: 'salon_levantine.jpg', x: 454, w: 108},
+];
+
+const Looks: React.FC<{dur: number}> = ({dur}) => {
+  const f = useCurrentFrame();
+  const {fps} = useVideoConfig();
+  // a small camera kick on every change of design
+  let kick = 0;
+  for (let i = 1; i < 4; i++) {
+    const a = f - i * BAR;
+    if (a >= 0) kick += 0.035 * Math.exp(-a / 14) * Math.cos(a / 9);
+  }
+  void fps;
+  return (
+    <>
+      <AbsoluteFill style={{transform: `scale(${1 + kick})`}}>
+        <Cam keys={[{f: 0, s: 1.06, x: 1010, y: 520}]} push={[dur, 0.07]}>
+          <Full src={S + LOOKS[0].s} />
+          {LOOKS.slice(1).map((l, i) => (
+            <Reveal2 key={l.n} src={S + l.s} at={(i + 1) * BAR} wipe len={40} />
+          ))}
+          <Cursor
+            start={[700, 760]}
+            from={70}
+            path={LOOKS.slice(1).map((l, i) => ({f: (i + 1) * BAR - 12, x: l.x + 20, y: 1020, click: true}))}
+          />
+        </Cam>
+      </AbsoluteFill>
+      <Scrim side="top" k={0.6} />
+      <AbsoluteFill style={{background: 'radial-gradient(900px 520px at 12% 16%, rgba(14,8,10,.6), transparent 70%)'}} />
+      {LOOKS.map((l, i) => {
+        const at = i * BAR + (i ? 14 : 30);
+        const out = (i + 1) * BAR - (i === 3 ? 30 : 18);
         return (
-          <React.Fragment key={s}>
-            <Img
-              src={staticFile(s)}
-              style={{
-                position: 'absolute',
-                inset: 0,
-                width: '100%',
-                height: '100%',
-                objectFit: 'cover',
-                clipPath: `inset(0 ${(1 - p) * 100}% 0 0)`,
-              }}
-            />
-            {p > 0 && p < 1 ? (
-              <div
-                style={{
-                  position: 'absolute',
-                  top: 0,
-                  bottom: 0,
-                  left: `${p * 100}%`,
-                  width: 3,
-                  marginLeft: -2,
-                  background: T.cream,
-                  boxShadow: `0 0 28px 6px rgba(247,242,234,.55)`,
-                }}
-              />
-            ) : null}
+          <React.Fragment key={l.n}>
+            <Say at={at} out={out} x={110} y={120} size={128}>
+              {l.n}
+            </Say>
+            <Say at={at + 10} out={out} x={116} y={286} size={36} sans weight={500} color="rgba(247,242,234,.86)">
+              {l.d}
+            </Say>
           </React.Fragment>
         );
       })}
@@ -247,343 +207,273 @@ const Wipes: React.FC<{srcs: string[]; at: number[]}> = ({srcs, at}) => {
   );
 };
 
-const Building: React.FC<{dur: number}> = ({dur}) => (
-  <Product
-    dur={dur}
-    side={1}
-    n="03"
-    label="The building"
-    head="Every home, on the facade."
-    sub="Filter by bedrooms, garden and budget. See it by day or in the evening."
-    pills={[{t: 'Bedrooms'}, {t: 'Garden'}, {t: 'Budget'}, {t: 'Day'}, {t: 'Evening'}, {t: 'See the view'}]}
-  >
-    <Screen w={CARD_W} dur={dur} phase={120}>
-      <Wipes srcs={[S + 'tower_ad.jpg', S + 'tower_b3.jpg', S + 'tower_evening.jpg']} at={[0, 118, 224]} />
-    </Screen>
-  </Product>
+const Room: React.FC<{src: string; name: string; dur: number; from: [number, number]; to: [number, number]}> = ({
+  src,
+  name,
+  dur,
+  from,
+  to,
+}) => (
+  <>
+    <Cam
+      keys={[
+        {f: 0, s: 1.16, x: from[0], y: from[1]},
+        {f: 4, s: 1.16, x: to[0], y: to[1]},
+      ]}
+      push={[dur, 0.04]}
+    >
+      <Full src={S + src} />
+    </Cam>
+    <Scrim side="bottom" k={0.62} />
+    <Say at={12} out={dur - 8} x={110} y={880} size={84}>
+      {name}
+    </Say>
+  </>
 );
 
-const Inside: React.FC<{dur: number}> = ({dur}) => {
-  const frame = useCurrentFrame();
-  const {fps} = useVideoConfig();
-  const g = spring({frame: frame - 26, fps, config: {mass: 1.2, damping: 22, stiffness: 90}});
-  const inn = spring({frame, fps, config: {mass: 1.2, damping: 18, stiffness: 140}});
-  const w = 1180 + (1920 - 1180) * g;
-  const h = w * (9 / 16);
-  const r = 26 * (1 - g);
-  const fade = tween(frame, dur - 20, dur - 2);
-  return (
-    <AbsoluteFill style={{alignItems: 'center', justifyContent: 'center'}}>
-      <div
-        style={{
-          width: w,
-          height: h,
-          borderRadius: r,
-          overflow: 'hidden',
-          opacity: tween(frame, 0, 12) * (1 - fade),
-          transform: `translateY(${(1 - inn) * 140}px) scale(${0.9 + 0.1 * inn})`,
-          boxShadow: '0 60px 130px rgba(0,0,0,.6)',
-          border: `1px solid rgba(255,255,255,${0.18 * (1 - g)})`,
-        }}
-      >
-        <OffthreadVideo
-          muted
-          playbackRate={0.88}
-          src={staticFile('clip/street-to-salon.mp4')}
-          style={{width: '100%', height: '100%', objectFit: 'cover'}}
-        />
-        <div
-          style={{
-            position: 'absolute',
-            inset: 0,
-            background: 'linear-gradient(180deg, transparent 55%, rgba(12,7,9,.72) 100%)',
-          }}
-        />
-      </div>
-      <Flight delay={44} from={{x: -240, y: 80}} out={dur - 34} style={{left: 110, top: 818}}>
-        <div style={{fontFamily: T.serif, fontWeight: 500, fontSize: 96, color: T.cream}}>Step inside.</div>
-      </Flight>
-      <Flight light plane={1.35} delay={56} from={{x: 240, y: 80}} out={dur - 32} style={{right: 110, top: 880}}>
-        <Pill size={22}>From the street to the salon</Pill>
-      </Flight>
-    </AbsoluteFill>
-  );
-};
-
-const LOOKS = [
-  {name: 'Original', add: 0, src: 'salon_original.jpg'},
-  {name: 'Dark luxury', add: 52000, src: 'salon_luxury.jpg'},
-  {name: 'Modern classic', add: 48000, src: 'salon_classic.jpg'},
-  {name: 'Levantine', add: 45000, src: 'salon_levantine.jpg'},
-];
-const LOOK_AT = [0, 104, 198, 292];
-const usd = (n: number) => '$' + Math.round(n).toLocaleString('en-US');
-
-const Looks: React.FC<{dur: number}> = ({dur}) => {
-  const frame = useCurrentFrame();
-  const {fps} = useVideoConfig();
-  const out = dur - 28;
-  let total = 800000;
-  let active = 0;
-  for (let i = 1; i < LOOKS.length; i++) {
-    const s = spring({frame: frame - LOOK_AT[i] - 8, fps, config: {mass: 0.6, damping: 20, stiffness: 160}});
-    total += (LOOKS[i].add - LOOKS[i - 1].add) * s;
-    if (frame >= LOOK_AT[i] + 12) active = i;
-  }
-  const W = 1240;
-  return (
-    <AbsoluteFill>
-      <Flight delay={0} from={{x: 520, y: 200}} out={out} exit={{x: -900, y: -160}} style={{left: 96, top: 150}}>
-        <Screen w={W} dur={dur} phase={30}>
-          <Wipes srcs={LOOKS.map((l) => S + l.src)} at={LOOK_AT} />
-        </Screen>
-      </Flight>
-      <Caption n="04" label="The interior" head="Four designs. One tap." x={1420} y={170} w={420} out={out - 4} side={-1} />
-      <div style={{position: 'absolute', left: 1420, top: 470, width: 420, display: 'flex', flexDirection: 'column', gap: 14}}>
-        {LOOKS.map((l, i) => {
-          const on = active === i;
-          return (
-            <Flight
-              key={l.name}
-              light
-              plane={1.35}
-              delay={30 + i * 4}
-              out={out - 6 + i * 2}
-              from={{x: 260, y: 80 + i * 14}}
-              phase={i * 37}
-              style={{position: 'relative'}}
-            >
-              <Glass
-                r={18}
-                pad="14px 22px"
-                phase={i * 90}
-                tint={on ? T.cream : 'rgba(34,24,27,.62)'}
-                style={{display: 'flex', justifyContent: 'space-between', alignItems: 'baseline', width: 372}}
-              >
-                <span style={{fontFamily: T.sans, fontWeight: 600, fontSize: 24, color: on ? T.ink : T.cream}}>{l.name}</span>
-                <span style={{fontFamily: T.sans, fontWeight: 500, fontSize: 20, color: on ? T.wine : 'rgba(247,242,234,.66)'}}>
-                  {l.add ? '+' + usd(l.add) : 'Included'}
-                </span>
-              </Glass>
-            </Flight>
-          );
-        })}
-      </div>
-      <Flight plane={1.35} delay={48} from={{x: 200, y: 120}} out={out - 2} phase={90} style={{left: 1420, top: 800}}>
-        <div style={{fontFamily: T.sans, fontWeight: 700, fontSize: 17, letterSpacing: 3, color: T.rose, textTransform: 'uppercase'}}>
-          Running total · sample price
-        </div>
-        <div style={{fontFamily: T.serif, fontWeight: 500, fontSize: 78, color: T.cream, fontVariantNumeric: 'tabular-nums lining-nums', marginTop: 6}}>
-          {usd(total)}
-        </div>
-      </Flight>
-    </AbsoluteFill>
-  );
-};
-
-const Rooms: React.FC<{dur: number}> = ({dur}) => {
-  const out = dur - 28;
-  const rooms = [
-    {n: 'Salon', s: 'salon_original.jpg'},
-    {n: 'Garden', s: 'garden.jpg'},
-    {n: 'Kitchen', s: 'kitchen.jpg'},
-    {n: 'Living room', s: 'living.jpg'},
-  ];
-  const w = 396;
-  return (
-    <AbsoluteFill>
-      <Center y={118}>
-        <Flight light delay={4} from={{x: 0, y: 50}} out={out - 6} style={{position: 'relative'}}>
-          <div style={{fontFamily: T.sans, fontWeight: 700, fontSize: 19, letterSpacing: 4, textTransform: 'uppercase', color: T.rose}}>
-            05 · Room to room
-          </div>
-        </Flight>
-      </Center>
-      <Center y={166}>
-        <Flight delay={8} from={{x: -200, y: 70}} out={out - 3} phase={40} style={{position: 'relative'}}>
-          <Line size={72}>Walk the whole home.</Line>
-        </Flight>
-      </Center>
-      {rooms.map((r, i) => (
-        <Flight
-          key={r.n}
-          delay={22 + i * 5}
-          from={{x: 700 + i * 60, y: (i % 2 ? -1 : 1) * 200}}
-          out={out + i * 3}
-          exit={{x: -1300, y: (i % 2 ? 1 : -1) * 140}}
-          phase={i * 39}
-          style={{left: 104 + i * (w + 18 + 24), top: 372 + (i % 2) * 44}}
-        >
-          <Screen src={S + r.s} w={w} ratio={4 / 5} dur={dur} phase={i * 50} r={22} />
-          <div style={{fontFamily: T.serif, fontSize: 34, color: T.cream, marginTop: 20, textAlign: 'center'}}>{r.n}</div>
-        </Flight>
-      ))}
-    </AbsoluteFill>
-  );
-};
-
-const Offer: React.FC<{dur: number}> = ({dur}) => (
-  <Product
-    dur={dur}
-    side={-1}
-    n="06"
-    label="The offer"
-    head="An offer they can send home."
-    sub="A payment plan they shape themselves, and a video call booked in their own time."
-    pills={[
-      {t: '$23,333 a month', tag: 'Sample', solid: true},
-      {t: '30% down'},
-      {t: '24 payments'},
-      {t: 'Video call'},
-      {t: 'Send on WhatsApp'},
-    ]}
-  >
-    <Screen src={S + 'offer.jpg'} w={CARD_W} dur={dur} phase={90} />
-  </Product>
+const Offer: React.FC = () => (
+  <>
+    <Cam
+      keys={[
+        {f: 0, s: 1.04, x: 960, y: 540},
+        {f: 34, s: 1.85, x: 1640, y: 330},
+        {f: 150, s: 1.85, x: 1640, y: 800},
+      ]}
+    >
+      <Full src={S + 'offer.jpg'} />
+      <Cursor start={[1560, 620]} from={120} path={[{f: 216, x: 1690, y: 929, click: true}]} />
+    </Cam>
+    <Scrim side="left" k={0.66} />
+    <Say at={52} out={236} x={110} y={436} size={72}>
+      An offer they shape
+    </Say>
+    <Say at={62} out={236} x={110} y={528} size={72} italic>
+      themselves.
+    </Say>
+    <Say at={84} out={236} x={114} y={640} size={26} sans weight={500} color="rgba(247,242,234,.7)">
+      Sample figures
+    </Say>
+  </>
 );
 
-const Sales: React.FC<{dur: number}> = ({dur}) => (
-  <Product
-    dur={dur}
-    side={1}
-    n="07"
-    label="The sales team"
-    head="Demand, as it happens."
-    sub="Who is looking, from where, at which home and in which design."
-    pills={[
-      {t: '14 new this week', tag: 'Sample'},
-      {t: '$15,205,000 of interest', tag: 'Sample'},
-      {t: '10 video calls', tag: 'Sample'},
-    ]}
-  >
-    <Screen w={CARD_W} dur={dur} phase={150}>
-      <Wipes srcs={[S + 'sales.jpg', S + 'sales_demand.jpg']} at={[0, 150]} />
-    </Screen>
-  </Product>
+const Sales: React.FC = () => (
+  <>
+    <Cam
+      keys={[
+        {f: 0, s: 1.5, x: 760, y: 300},
+        {f: 20, s: 1.6, x: 1050, y: 330},
+        {f: 150, s: 1.5, x: 980, y: 600},
+      ]}
+    >
+      <Full src={S + 'sales.jpg'} />
+      <Reveal2 src={S + 'sales_demand.jpg'} at={144} len={18} />
+    </Cam>
+    <div style={{position: 'absolute', left: 0, right: 0, top: 940, display: 'flex', justifyContent: 'center'}}>
+      <Flight light plane={1.35} delay={30} out={250} from={{x: -260, y: 90}} style={{position: 'relative'}}>
+        <Glass r={999} pad="20px 40px" tint="rgba(34,24,27,.78)" style={{display: 'flex', alignItems: 'center', gap: 22}}>
+          <span style={{fontFamily: T.serif, fontSize: 42, color: T.cream, whiteSpace: 'nowrap'}}>
+            The sales team watches demand form.
+          </span>
+          <span
+            style={{
+              fontFamily: T.sans,
+              fontWeight: 700,
+              fontSize: 16,
+              letterSpacing: 2,
+              textTransform: 'uppercase',
+              color: T.cream,
+              background: T.wine,
+              borderRadius: 999,
+              padding: '6px 14px',
+              whiteSpace: 'nowrap',
+            }}
+          >
+            Sample data
+          </span>
+        </Glass>
+      </Flight>
+    </div>
+  </>
 );
 
 const Reach: React.FC<{dur: number}> = ({dur}) => {
-  const out = dur - 28;
+  const out = dur - 30;
   const phones = ['m_start.jpg', 'm_tower.jpg', 'm_salon.jpg'];
   return (
-    <AbsoluteFill>
-      <Flight delay={0} from={{x: -620, y: 180}} out={out} exit={{x: 900, y: -160}} style={{left: 96, top: 330}}>
-        <Screen w={900} dur={dur} phase={20}>
-          <Wipes srcs={[S + 'ar_start.jpg', S + 'ar_tower.jpg']} at={[0, 150]} />
-        </Screen>
-      </Flight>
-      <Caption n="08" label="Reach" head={<>Arabic and English.<br />Phone and desktop.</>} x={104} y={90} w={1100} out={out - 4} />
-      {phones.map((p, i) => (
-        <Flight
-          key={p}
-          plane={1.35}
-          delay={26 + i * 5}
-          from={{x: 560, y: (i % 2 ? 1 : -1) * 220}}
-          out={out + i * 3}
-          exit={{x: 700, y: -220}}
-          phase={i * 43}
-          style={{left: 1050 + i * 264, top: 300 + (i % 2) * 70}}
-        >
-          <Phone src={S + p} w={232} phase={i * 100} />
+    <>
+      <Airflow />
+      <AbsoluteFill style={{perspective: 2200}}>
+        <Flight delay={0} from={{x: -700, y: 160}} out={out} exit={{x: -900, y: -120}} style={{left: 96, top: 172}}>
+          <div style={{transform: 'rotateY(13deg) rotateX(2deg)', transformOrigin: '0 50%'}}>
+            <Screen src={S1 + 'ar_tower.jpg'} w={1040} dur={dur} phase={20} />
+          </div>
         </Flight>
-      ))}
-    </AbsoluteFill>
+        {phones.map((p, i) => (
+          <Flight
+            key={p}
+            plane={1.35}
+            delay={14 + i * 5}
+            from={{x: 640, y: (i % 2 ? 1 : -1) * 240}}
+            out={out + i * 3}
+            exit={{x: 800, y: -200}}
+            phase={i * 43}
+            style={{left: 1060 + i * 262, top: 150 + (i % 2) * 86}}
+          >
+            <div style={{transform: `rotateY(${-16 + i * 3}deg) rotateX(2deg)`}}>
+              <Phone src={S1 + p} w={236} phase={i * 100} />
+            </div>
+          </Flight>
+        ))}
+      </AbsoluteFill>
+      <Say at={44} out={out - 6} y={896} size={66} align="center">
+        In Arabic. In English. In their hand.
+      </Say>
+    </>
   );
 };
 
-const Model: React.FC<{dur: number}> = ({dur}) => {
-  const out = dur - 28;
-  return (
-    <AbsoluteFill>
-      <Flight delay={0} from={{x: 560, y: -180}} out={out} exit={{x: -900, y: -120}} style={{left: 760, top: 150}}>
-        <Screen src={S + 'v_unit.jpg'} w={840} dur={dur} phase={10} />
-      </Flight>
-      <Flight plane={1.35} delay={8} from={{x: 700, y: 220}} out={out + 4} exit={{x: -1000, y: 160}} phase={50} style={{left: 1060, top: 520}}>
-        <Screen w={740} dur={dur} phase={140}>
-          <Wipes srcs={[S + 'v_walk_salon.jpg', S + 'v_walk_dining.jpg']} at={[0, 150]} />
-        </Screen>
-      </Flight>
-      <Caption
-        n="09"
-        label="The model"
-        head="Underneath, the building itself."
-        sub="Fifteen homes modelled from the architect's plans. Pick one, then walk it."
-        x={104}
-        y={250}
-        w={580}
-        out={out - 4}
-      />
-      <PillRow items={[{t: 'Orbit'}, {t: 'Pick a home'}, {t: 'Walk inside'}]} x={104} y={742} w={600} delay={34} out={out - 6} />
-    </AbsoluteFill>
-  );
-};
+const Model: React.FC<{dur: number}> = ({dur}) => (
+  <>
+    <Cam
+      keys={[
+        {f: 0, s: 1.05, x: 960, y: 540},
+        {f: 30, s: 1.42, x: 1180, y: 560},
+        {f: 150, s: 1.1, x: 960, y: 560},
+      ]}
+      push={[dur, 0.05]}
+    >
+      <Full src={S1 + 'v_unit.jpg'} />
+      <Reveal2 src={S1 + 'v_walk_dining.jpg'} at={144} len={14} />
+      <Cursor start={[900, 300]} from={40} until={150} path={[{f: 132, x: 1741, y: 958, click: true}]} />
+    </Cam>
+    <Scrim side="bottom" k={0.78} />
+    <Say at={36} out={dur - 34} y={916} size={60} align="center">
+      Underneath it all, the building you can walk.
+    </Say>
+  </>
+);
 
 const Payoff: React.FC<{dur: number}> = ({dur}) => {
-  const frame = useCurrentFrame();
-  const k = tween(frame, 0, dur, 1.0, 1.09, Easing.bezier(0.25, 0.1, 0.4, 1));
+  const f = useCurrentFrame();
+  const flash = 1 - tween(f, 0, 30);
   return (
-    <AbsoluteFill style={{opacity: tween(frame, 0, 40)}}>
-      <AbsoluteFill style={{transform: `scale(${k})`, transformOrigin: '50% 60%'}}>
-        <Img src={staticFile('img/alia-evening-3840.webp')} style={{width: '100%', height: '100%', objectFit: 'cover'}} />
-      </AbsoluteFill>
+    <>
+      <Cam keys={[{f: 0, s: 1.02, x: 960, y: 600}]} push={[dur, 0.1]} drift={0.6}>
+        <Full src="img/alia-evening-3840.webp" />
+      </Cam>
       <AbsoluteFill
         style={{
           background:
-            'linear-gradient(90deg, rgba(14,8,10,.9) 0%, rgba(14,8,10,.62) 38%, rgba(14,8,10,.12) 70%), linear-gradient(0deg, rgba(14,8,10,.7), transparent 40%)',
+            'linear-gradient(90deg, rgba(14,8,10,.9) 0%, rgba(14,8,10,.6) 38%, rgba(14,8,10,.1) 70%), linear-gradient(0deg, rgba(14,8,10,.7), transparent 40%)',
         }}
       />
-      <Flight delay={34} from={{x: -300, y: 120}} style={{left: 120, top: 300}}>
-        <Wordmark size={118} align="left" />
+      <AbsoluteFill style={{background: `rgba(247,242,234,${0.22 * flash})`}} />
+      <Flight delay={26} from={{x: -300, y: 120}} style={{left: 120, top: 312}}>
+        <Wordmark size={124} align="left" />
       </Flight>
-      <Flight light delay={62} from={{x: -220, y: 80}} phase={40} style={{left: 124, top: 540}}>
-        <div style={{fontFamily: T.serif, fontStyle: 'italic', fontSize: 58, color: T.cream, whiteSpace: 'nowrap'}}>
-          From the skyline to the sofa.
-        </div>
-      </Flight>
-      <Flight light plane={1.35} delay={92} from={{x: -200, y: 80}} phase={80} style={{left: 124, top: 672}}>
-        <Pill size={24}>City to Home · an Advantage Spaces experience</Pill>
-      </Flight>
+      <Say at={74} out={9999} x={124} y={560} size={62} italic>
+        From the skyline to the sofa.
+      </Say>
+      <Say at={126} out={9999} x={126} y={676} size={27} sans weight={500} color="rgba(247,242,234,.86)" track={0.5}>
+        City to Home, by Advantage Spaces
+      </Say>
       <div
         style={{
           position: 'absolute',
-          left: 124,
-          bottom: 70,
+          left: 126,
+          bottom: 66,
           fontFamily: T.sans,
-          fontSize: 22,
-          letterSpacing: 0.4,
-          color: 'rgba(247,242,234,.82)',
-          opacity: tween(frame, 110, 150),
+          fontSize: 21,
+          color: 'rgba(247,242,234,.8)',
+          opacity: tween(f, 160, 200),
         }}
       >
         Artist&rsquo;s impressions. Sample prices and data.
       </div>
-    </AbsoluteFill>
+      <AbsoluteFill style={{background: '#0a0607', opacity: tween(f, dur - 70, dur - 6, 0, 1, Easing.bezier(0.4, 0, 0.8, 0.6))}} />
+    </>
   );
 };
 
+type K = keyof typeof CUTS;
+// How each shot arrives. The shot before it leaves the matching way.
+const ENTER: Record<K, Enter> = {
+  open: 'fade',
+  title: 'zoom',
+  buyer: 'zoom',
+  city: 'zoom',
+  tower: 'left',
+  inside: 'zoom',
+  looks: 'zoom',
+  garden: 'left',
+  kitchen: 'right',
+  living: 'left',
+  offer: 'up',
+  sales: 'left',
+  reach: 'right',
+  model: 'zoom',
+  payoff: 'fade',
+};
+const INTO: Partial<Record<K, [number, number]>> = {
+  title: [960, 540],
+  buyer: [200, 989],
+  tower: [1370, 999],
+  inside: [960, 560],
+  reach: [960, 540],
+};
+const ORDER = Object.keys(CUTS) as K[];
+
 export const Reveal: React.FC = () => {
-  const B = BEATS;
-  const seq = (k: keyof typeof BEATS, el: (d: number) => React.ReactNode) => (
-    <Sequence from={B[k][0]} durationInFrames={B[k][1]} name={k}>
-      {el(B[k][1])}
-    </Sequence>
-  );
+  const body = (k: K, d: number) => {
+    switch (k) {
+      case 'open':
+        return <Open />;
+      case 'title':
+        return <Title />;
+      case 'buyer':
+        return <Buyer />;
+      case 'city':
+        return <City />;
+      case 'tower':
+        return <Tower />;
+      case 'inside':
+        return <Inside dur={d} />;
+      case 'looks':
+        return <Looks dur={d} />;
+      case 'garden':
+        return <Room src="garden.jpg" name="The garden" dur={d} from={[800, 560]} to={[1040, 540]} />;
+      case 'kitchen':
+        return <Room src="kitchen.jpg" name="The kitchen" dur={d} from={[1100, 540]} to={[880, 520]} />;
+      case 'living':
+        return <Room src="living.jpg" name="The living room" dur={d} from={[820, 560]} to={[1040, 520]} />;
+      case 'offer':
+        return <Offer />;
+      case 'sales':
+        return <Sales />;
+      case 'reach':
+        return <Reach dur={d} />;
+      case 'model':
+        return <Model dur={d} />;
+      default:
+        return <Payoff dur={d} />;
+    }
+  };
   return (
     <AbsoluteFill style={{background: T.night}}>
-      <Airflow />
-      {seq('hook', () => <Hook />)}
-      {seq('friction', () => <Friction />)}
-      {seq('buyer', (d) => <Buyer dur={d} />)}
-      {seq('city', (d) => <City dur={d} />)}
-      {seq('building', (d) => <Building dur={d} />)}
-      {seq('inside', (d) => <Inside dur={d} />)}
-      {seq('looks', (d) => <Looks dur={d} />)}
-      {seq('rooms', (d) => <Rooms dur={d} />)}
-      {seq('offer', (d) => <Offer dur={d} />)}
-      {seq('sales', (d) => <Sales dur={d} />)}
-      {seq('reach', (d) => <Reach dur={d} />)}
-      {seq('model', (d) => <Model dur={d} />)}
-      {seq('payoff', (d) => <Payoff dur={d} />)}
+      <Audio src={staticFile('audio/score.wav')} />
+      {ORDER.map((k, i) => {
+        const [from, d] = CUTS[k];
+        const next = ORDER[i + 1];
+        const last = !next;
+        return (
+          <Sequence key={k} name={k} from={from} durationInFrames={last ? d : d + TAIL}>
+            <Shot dur={d} enter={ENTER[k]} leave={last ? 'none' : ENTER[next]} into={INTO[k]}>
+              {body(k, d)}
+            </Shot>
+          </Sequence>
+        );
+      })}
+      <Streaks gusts={ORDER.slice(1).map((k) => CUTS[k][0])} />
       <Finish />
     </AbsoluteFill>
   );
